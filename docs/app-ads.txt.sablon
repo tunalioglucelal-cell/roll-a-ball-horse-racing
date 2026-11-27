@@ -1,0 +1,8 @@
+# app-ads.txt — ŞABLON
+# 1) pub-0000000000000000 kısmını KENDİ AdMob yayıncı kimliğinizle değiştirin.
+#    En güvenlisi: AdMob → Uygulamalar → Tüm uygulamaları göster → app-ads.txt → "Nasıl kurulur" → satırı kopyalayın.
+# 2) Dosyayı "app-ads.txt" adıyla geliştirici web sitenizin KÖK dizinine koyun:
+#    https://ALANADINIZ/app-ads.txt  (HTTP 200 ile açılmalı)
+# 3) Aynı web sitesini Play Console → Mağaza ayarları → iletişim bilgilerinde "Web sitesi" olarak girin.
+# 4) Bu açıklama satırlarını (#) silebilirsiniz; yalnız aşağıdaki satır yeterlidir.
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

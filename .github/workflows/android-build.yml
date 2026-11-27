@@ -1,0 +1,106 @@
+name: Android derleme (APK + AAB)
+
+# Ne zaman çalışır:
+#  - main dalına her push'ta: test modunda (Google test reklamları) debug APK + AAB üretir.
+#  - Actions sekmesinden "Run workflow" ile elle: modu ve sürüm adını seçebilirsiniz.
+# İmzalama: Secrets tanımlıysa AAB imzalanır (Play Console'a yüklenebilir). Tanımlı değilse imzasız AAB üretilir.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Reklam modu: test (Google test reklamları) veya production (gerçek AdMob kimlikleri, ads.config.json dolu olmalı)"
+        type: choice
+        options: [test, production]
+        default: test
+      versionName:
+        description: "Kullanıcıya görünen sürüm (ör. 1.0.0)"
+        type: string
+        default: "1.0.0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      MODE: ${{ github.event.inputs.mode || 'test' }}
+      VERSION_NAME: ${{ github.event.inputs.versionName || '1.0.0' }}
+      # Play her yüklemede daha büyük versionCode ister; çalıştırma numarası otomatik artar.
+      VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Birim testleri (reklam kuralları)
+        run: npm test
+
+      - name: Web paketini üret ve Android'e senkronla
+        run: |
+          if [ "$MODE" = "production" ]; then npm run sync:prod; else npm run sync; fi
+
+      - name: İmza anahtarını hazırla (Secrets varsa)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::İmza Secrets tanımlı değil. AAB imzasız üretilecek ve Play Console'a yüklenemez. Bkz. docs/05-GITHUB-ACTIONS.md"
+            exit 0
+          fi
+          mkdir -p android/keys
+          echo "$KEYSTORE_BASE64" | base64 -d > android/keys/upload.jks
+          {
+            echo "storeFile=keys/upload.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          } > android/keystore.properties
+
+      - name: Debug APK (telefonda deneme) ve release AAB (Play) derle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug bundleRelease \
+            -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME"
+
+      - name: Çıktıları adlandır
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk "out/rollaball-${VERSION_NAME}-${VERSION_CODE}-${MODE}-debug.apk"
+          cp android/app/build/outputs/bundle/release/app-release.aab "out/rollaball-${VERSION_NAME}-${VERSION_CODE}-${MODE}-release.aab"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rollaball-${{ env.VERSION_NAME }}-${{ env.VERSION_CODE }}-${{ env.MODE }}
+          path: out/*
+          retention-days: 30
+
+      - name: Anahtarı temizle
+        if: always()
+        run: rm -rf android/keys android/keystore.properties

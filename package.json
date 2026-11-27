@@ -1,0 +1,29 @@
+{
+  "name": "roll-a-ball-horse-racing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Roll a Ball Horse Racing — Capacitor Android paketi",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "build:web:prod": "node scripts/build-web.mjs --production",
+    "sync": "node scripts/build-web.mjs && npx cap sync android",
+    "sync:prod": "node scripts/build-web.mjs --production && npx cap sync android",
+    "open": "npx cap open android",
+    "set-app-id": "node scripts/set-app-id.mjs",
+    "icons": "npx @capacitor/assets generate --android --iconBackgroundColor \"#140b05\" --splashBackgroundColor \"#140b05\"",
+    "test": "node --test tests/host.test.mjs",
+    "test:web": "node scripts/build-web.mjs --harness && node tests/web.e2e.mjs"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "8.3.0",
+    "@capacitor/android": "8.6.0",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "8.6.0",
+    "esbuild": "0.28.2"
+  },
+  "type": "module"
+}

@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b0f07">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Roll a Ball Horse Racing</title>
+<style>
+[hidden]{display:none!important}
+:root{--sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sar:max(env(safe-area-inset-right,0px),var(--safe-area-inset-right,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));--sal:max(env(safe-area-inset-left,0px),var(--safe-area-inset-left,0px))}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#140b05;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff6e3}
+#app{position:fixed;inset:0;display:flex;justify-content:center;background:radial-gradient(120% 80% at 50% 0%,#3a2010 0%,#140b05 70%)}
+#stage{position:relative;width:100%;max-width:520px;height:100%;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.hb{position:absolute;top:calc(var(--sat) + 2px);width:44px;height:40px;border-radius:10px;border:1px solid rgba(255,210,61,.45);background:rgba(0,0,0,.35);color:#ffd23d;display:grid;place-items:center;z-index:6;padding:0;cursor:pointer}
+.hb svg{width:20px;height:20px}
+#snd{right:calc(var(--sar) + 8px);z-index:9}   /* menü/duraklatma üstünde de erişilebilir */
+#pauseBtn{right:calc(var(--sar) + 58px);display:none}
+button{touch-action:manipulation}
+button:focus-visible{outline:3px solid #7fc8ff;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tip{background:rgba(127,200,255,.12);border:1px solid rgba(127,200,255,.45);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.35;text-align:left;margin:0 0 14px;color:#e6f3ff}
+.tip b{color:#7fc8ff;display:block;font-size:11px;letter-spacing:.1em;margin-bottom:2px}
+.kbd{font-size:11.5px;color:#b9a284;margin-top:8px}
+.row2{display:flex;gap:8px;margin-top:10px}.row2 .btn{font-size:14.5px;padding:12px 6px;margin:0}
+.btn.sec{background:linear-gradient(#cfd8ff,#94a6f0);color:#14193a;box-shadow:0 4px 0 #4b5aa8,0 0 14px rgba(150,170,255,.35)}
+input.tx,textarea.tx{width:100%;margin:6px 0 4px;padding:10px 12px;border-radius:10px;border:1.5px solid rgba(255,210,61,.45);background:rgba(0,0,0,.35);color:#fff6e3;font:inherit;font-size:15px;-webkit-user-select:text;user-select:text;touch-action:auto}
+textarea.tx{resize:none;font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all}
+.err{color:#ff9d9d;font-size:13px;min-height:18px;text-align:left;margin:2px 2px 8px}
+.share{margin:0 0 14px;text-align:left}.share .btn.ghost{margin-top:4px}
+.gcmp{background:rgba(169,184,255,.14);border:1px solid rgba(169,184,255,.5);border-radius:12px;padding:9px 12px;font-size:14px;margin:-4px 0 12px;color:#e7ecff}
+@media (pointer:coarse){.kbd{display:none}}
+.btn[disabled]{opacity:.6}
+.seg.sm button{padding:7px 4px;font-size:13px}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:calc(var(--sat) + 14px) 14px calc(var(--sab) + 14px);background:rgba(12,6,2,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:7}
+.ov.show{display:flex}
+.card{width:100%;max-width:400px;max-height:100%;overflow:auto;touch-action:pan-y;background:linear-gradient(#4a2a14,#2a160a);border:2px solid #7a4a24;border-radius:20px;padding:18px 16px;box-shadow:0 0 0 1px rgba(255,79,163,.35),0 0 26px rgba(255,79,163,.22),0 20px 50px rgba(0,0,0,.6);text-align:center}
+.title{font-weight:900;line-height:.95;margin:2px 0 4px}
+.title .a{display:block;font-size:17px;color:#ff86c6;text-shadow:0 0 10px rgba(255,79,163,.85);letter-spacing:.3em}
+.title .b{display:block;font-size:32px;color:#ffd23d;text-shadow:0 2px 0 #8a4b00,0 0 18px rgba(255,210,61,.45);margin-top:6px}
+.how{list-style:none;padding:0;margin:12px 0 4px;text-align:left;font-size:14.5px;line-height:1.35}
+.how li{display:flex;gap:10px;align-items:center;margin:8px 0}
+.how i{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;background:#1e5f2c;color:#fff;border:1px solid #57c26a}
+.chip{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-weight:900;font-size:12px;border:2px solid rgba(0,0,0,.35);color:#fff;margin:0 1px}
+.lbl{font-size:12px;color:#c9b393;text-align:left;margin:10px 2px 0}
+.seg{display:flex;background:rgba(0,0,0,.35);border-radius:12px;padding:4px;gap:4px;margin:6px 0 4px}
+.seg button{flex:1;border:0;border-radius:9px;padding:11px 4px;min-height:44px;background:transparent;color:#e9d8bd;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
+.seg button.on{background:#ffd23d;color:#3a2108}
+.dnote{font-size:12px;color:#c9b393;min-height:16px;margin:0 0 12px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-size:18px;font-weight:900;color:#3a2108;background:linear-gradient(#ffe27a,#ffbf1f);box-shadow:0 4px 0 #a86a00,0 0 18px rgba(255,210,61,.35);letter-spacing:.03em;cursor:pointer}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #a86a00}
+.btn.ghost{background:transparent;color:#ffd23d;border:1.5px solid rgba(255,210,61,.5);box-shadow:none;font-size:15px;padding:12px;margin-top:10px}
+.link{display:inline-block;background:none;border:0;color:#e9d8bd;text-decoration:underline;font:inherit;font-size:14px;margin-top:8px;cursor:pointer;padding:10px 8px;min-height:44px}
+.place{font-size:52px;font-weight:900;color:#ffd23d;line-height:1;text-shadow:0 0 20px rgba(255,210,61,.5);margin-top:4px}
+.sub{font-size:15px;color:#f3dcb8;margin:6px 0 12px}
+.ord{list-style:none;margin:0 0 12px;padding:0;text-align:left}
+.ord li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;font-size:14px}
+.ord li.me{background:rgba(255,210,61,.16);outline:1px solid rgba(255,210,61,.45)}
+.ord .n{width:20px;font-weight:900;color:#ffd23d}
+.ord .sw{width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.45);flex:0 0 16px}
+.ord .p{margin-left:auto;font-variant-numeric:tabular-nums;color:#e7d3b3;text-align:right;white-space:nowrap}
+.ord .p small{display:block;font-size:11px;color:#b9a284}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 14px}
+.stats div{background:rgba(0,0,0,.3);border-radius:10px;padding:8px 2px}
+.stats b{display:block;font-size:18px;color:#fff}
+.stats span{font-size:11px;color:#c9b393}
+.ptitle{font-size:26px;font-weight:900;color:#ffd23d;margin:4px 0 4px}
+#tut{position:absolute;z-index:5;display:none;left:14px;right:14px;pointer-events:none;background:rgba(20,10,4,.86);border:1.5px solid rgba(255,210,61,.6);border-radius:14px;padding:10px 12px 10px 14px;box-shadow:0 0 18px rgba(255,210,61,.25);gap:10px;align-items:center}
+#tut.show{display:flex}
+#tutTxt{flex:1;font-size:14.5px;line-height:1.3}
+#tutTxt b{color:#ffd23d}
+#tutTxt .k{display:block;font-size:11px;letter-spacing:.12em;color:#ff86c6;font-weight:800;margin-bottom:2px}
+#tutSkip{pointer-events:auto;flex:0 0 auto;border:1px solid rgba(255,210,61,.6);background:transparent;color:#ffd23d;border-radius:10px;padding:9px 10px;min-height:44px;min-width:52px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+#rot{position:fixed;inset:0;display:none;z-index:20;background:#140b05;color:#ffd23d;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:18px;padding:24px}
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){#rot{display:flex}}
+</style>
+</head>
+<body>
+<div id="app"><div id="stage">
+  <canvas id="cv" role="img" aria-label="Oyun alanı" tabindex="-1"></canvas>
+  <div id="live" class="sr" aria-live="polite" role="status"></div>
+  <button id="pauseBtn" class="hb" aria-label="Duraklat"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+  <button id="snd" class="hb" aria-label="Sesi aç / kapat"></button>
+
+  <div id="tut" role="dialog" aria-label="Öğretici"><div id="tutTxt"></div><button id="tutSkip">Atla</button></div>
+
+  <div class="ov show" id="menu" role="dialog" aria-label="Ana menü"><div class="card">
+    <div class="title"><span class="a">ROLL A BALL</span><span class="b">HORSE RACING</span></div>
+    <ul class="how">
+      <li><i>1</i><span>Yukarı <b>sürükle, bırak</b>: top fırlar.</span></li>
+      <li><i>2</i><span>Deliğe sok: <span class="chip" style="background:#e0ac10">1</span><span class="chip" style="background:#2a72e0">2</span><span class="chip" style="background:#e02a3c">3</span> puan</span></li>
+      <li><i>3</i><span>Altın formalı atın bitişe ilk varsın.</span></li>
+    </ul>
+    <div class="lbl">Zorluk</div>
+    <div class="seg" id="diff">
+      <button data-d="easy" class="on">Kolay</button><button data-d="normal">Normal</button><button data-d="hard">Zor</button>
+    </div>
+    <div class="dnote" id="dnote"></div>
+    <button class="btn" id="startBtn">YARIŞA BAŞLA</button>
+    <div class="row2"><button class="btn sec" id="dailyBtn">Günlük yarış</button><button class="btn sec" id="ghostBtn">Hayalet yarış</button></div>
+    <button class="link" id="tutBtn">Öğreticiyi oyna</button>
+    <button class="link" id="privBtn" hidden>Gizlilik seçenekleri</button>
+    <a class="link" id="privacyLink" href="#" target="_blank" rel="noopener" hidden>Gizlilik politikası</a><!--RAB_PRIVACY_URL-->
+    <div class="lbl">Grafik</div>
+    <div class="seg sm" id="qual"><button data-q="high">Yüksek</button><button data-q="low">Düşük (pil/eski cihaz)</button></div>
+    <div class="kbd">Klavye: ←→ yön · ↑↓ güç · Boşluk at · P duraklat</div>
+  </div></div>
+
+  <div class="ov" id="ghost" role="dialog" aria-label="Hayalet yarış"><div class="card">
+    <div class="ptitle">Hayalet yarış</div>
+    <div class="sub">Arkadaşının yarış kodunu yapıştır. Onun atı yarı saydam olarak senin kulvarında, kendi atışlarıyla koşar. Rakipler ve yarış aynıdır.</div>
+    <div class="lbl">Adın (paylaştığın kodlarda görünür)</div>
+    <input class="tx" id="gName" maxlength="12" autocomplete="off" spellcheck="false" placeholder="ör. Celal">
+    <div class="lbl">Hayalet kodu</div>
+    <textarea class="tx" id="gCode" rows="3" spellcheck="false" autocomplete="off" placeholder="RAB1-…"></textarea>
+    <div class="err" id="gErr" role="alert"></div>
+    <button class="btn" id="gStart">HAYALETE KARŞI YARIŞ</button>
+    <button class="btn ghost" id="gBest" hidden>Kendi rekorunla yarış</button>
+    <button class="btn ghost" id="gBack">Geri</button>
+  </div></div>
+
+  <div class="ov" id="pause" role="dialog" aria-label="Duraklatıldı"><div class="card">
+    <div class="ptitle">Duraklatıldı</div>
+    <div class="sub" id="pSub"></div>
+    <button class="btn" id="resumeBtn">DEVAM ET</button>
+    <button class="btn ghost" id="restartBtn">Yeniden başlat</button>
+    <button class="btn ghost" id="pMenuBtn">Ana menü</button>
+  </div></div>
+
+  <div class="ov" id="result" role="dialog" aria-label="Yarış sonucu"><div class="card">
+    <div class="place" id="rPlace">1.</div>
+    <div class="sub" id="rSub"></div>
+    <div class="gcmp" id="rGhost" hidden></div>
+    <ul class="ord" id="rOrd"></ul>
+    <div class="stats" id="rStats"></div>
+    <div class="tip"><b>BİR SONRAKİ YARIŞ İÇİN</b><span id="rTip"></span></div>
+    <div class="share" id="rShare" hidden>
+      <div class="lbl" id="rShareLbl">Bu yarışın hayalet kodu: arkadaşına gönder, seni yenmeye çalışsın</div>
+      <textarea class="tx" id="rCode" rows="2" readonly></textarea>
+      <button class="btn ghost" id="copyBtn">Kodu kopyala</button>
+    </div>
+    <button class="btn" id="againBtn">TEKRAR YARIŞ</button>
+    <button class="btn ghost" id="menuBtn">Ana menü</button>
+  </div></div>
+
+  <div id="rot" role="alert">Telefonu dik tut — oyun duraklatıldı</div>
+</div></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   AYARLAR — oynanış dengesini buradan değiştir
+   Tahta koordinatları: x 0..W (soldan sağa), y 0..L (oyuncudan uzağa)
+   Oyuncunun top fiziği zorluk seviyesinden BAĞIMSIZDIR.
+   ===================================================================== */
+const CONFIG = {
+  board: { W: 100, L: 165, ballR: 3.2, startX: 50, startY: 7, returnY: 1.5 },
+  physics: {
+    hz: 240,                 // sabit fizik adımı; delik giriş/çıkışı adım içinde tam hesaplanır
+    slopeG: 112,             // eğimin topu geri çeken ivmesi (birim/s²)
+    rollFriction: 9,         // yuvarlanma sürtünmesi (birim/s²)
+    wallRestitution: 0.62,   // yan duvar sekme katsayısı
+    backRestitution: 0.42,   // arka duvar sekme katsayısı
+    wallTangentKeep: 0.96,   // çarpmada paralel hız kaybı
+    holeFallG: 260,          // top merkezi delik üstündeyken düşme ivmesi
+    holeCaptureDepth: 2.2,   // bu derinliğe inen top yakalanır (ballR'nin ~%70'i: top ağız seviyesinin altına iner)
+    holePull: 200,           // delik kenar eğiminin topu merkeze çekmesi
+    rimRestitution: 0.2,     // delik ağzına çarpınca sekme
+    rimSpeedLoss: 0.35,      // delik ağzında hız kaybı
+    maxShotTime: 9           // güvenlik: bu süreden sonra top geri döner
+  },
+  shot: {
+    minSpeed: 70, maxSpeed: 215,   // güç 0 → 100 aralığında başlangıç hızı
+    maxAngleDeg: 38,               // en geniş atış açısı
+    angleGain: 0.9,                // ekran açısı → atış açısı (açı ekran ölçeğinden bağımsız)
+    fullPowerFrac: 0.42,           // %100 güç = platform yüksekliğinin bu oranı kadar kaydırma…
+    fullPowerMin: 140, fullPowerMax: 240, // …başparmak erişimi için CSS px sınırları
+    minSwipeFrac: 0.07,            // bundan kısa kaydırma iptal (tam güç mesafesine oranla)
+    noiseDeg: 0,                   // 0 = aynı hareket aynı sonucu verir
+    grabMaxY: 60,                  // dokunuş bu tahta derinliğinin altında başlamalı
+    keyAngleStep: 1, keyPowerStep: 0.02   // klavye ile nişan adımları
+  },
+  holes: [   // kolaydan zora: büyük/yakın → küçük/uzak. Orta hat bilerek boş (düz atış huni etkisi yaratıyordu)
+    { pts: 1, r: 6.4, y: 74,  xs: [20, 40, 60, 80] },
+    { pts: 2, r: 5.2, y: 104, xs: [24, 41, 59, 76] },
+    { pts: 3, r: 4.4, y: 134, xs: [11, 33, 67, 89] }
+  ],
+  colors: { 1: '#ffd23d', 2: '#3b8cff', 3: '#ff3b4e' },
+  race: { finishPoints: 24, countdown: 3, crossHold: 1.3, resultFallback: 3.2, homeStretch: 4 },
+  ai: {      // zorluk = rakiplerin atış sıklığı (interval, s) ve isabet olasılıkları (kalan = ıska)
+    // Rakip-yalnız en erken bitiş (50.000 yarış): Kolay medyan 64 sn (%12 >75 sn) · Normal 56 sn · Zor 49 sn (%28 <45 sn)
+    easy:   { interval: [2.6, 3.6], spread: 0.08, probs: { 1: 0.34, 2: 0.18, 3: 0.07 }, note: 'Rakipler seyrek atar, sık ıskalar.' },
+    normal: { interval: [2.5, 3.6], spread: 0.08, probs: { 1: 0.33, 2: 0.21, 3: 0.09 }, note: 'Rakipler daha sık atar, daha isabetli.' },
+    hard:   { interval: [2.5, 3.4], spread: 0.08, probs: { 1: 0.31, 2: 0.24, 3: 0.12 }, note: 'Hızlı ve isabetli rakipler. Hata payı az.' },
+    telegraph: 0.45            // atıştan önceki hazırlık işareti (s)
+  },
+  anim: { horseEase: 3.4, winnerEase: 7, gallopGain: 30, gallopRate: 15, idleRate: 1.2, cometTime: 0.42 },
+  timing: { newBallAfterHit: 0.45, newBallAfterMiss: 0.3, logicHz: 120, maxCatchUp: 0.5 },
+  tutorial: {
+    storageKey: 'rab_tutorial_done_v2',
+    // Fizikle doğrulanmış atışlar (testler ±1°, ±%2 komşulukta isabeti kontrol eder)
+    step1: { angle: -18, power: 0.53, hole: 0 },     // soldaki 1 puanlık delik
+    step2: { angle: 26, power: 0.73, hole: 7 },      // sağdaki 2 puanlık delik (ipucu olarak)
+    step2HintAfter: 2                                // ikinci adımda bu kadar ıskadan sonra ipucu
+  },
+  view: { trackShare: 0.40, perspective: 0.75 },
+  perf: { autoLowFps: 28, autoWindow: 4 }       // yüksek kalitede ortalama FPS bunun altındaysa düşük kaliteye geç
+};
+
+/* Atlar — görseller kodla çiziliyor; renkleri buradan değiştir */
+const RACERS_DEF = [
+  { name: 'Kara Şimşek', coat: '#2b2320', mane: '#0e0b0a', silk: '#2f7de1', cap: '#ffffff', cloth: '#ffffff' },
+  { name: 'Fırtına',     coat: '#8b5a2b', mane: '#3b2414', silk: '#e8453c', cap: '#ffffff', cloth: '#ffffff' },
+  { name: 'Boz Ok',      coat: '#a3a8ad', mane: '#4a4f55', silk: '#22b45a', cap: '#ffffff', cloth: '#ffffff', spots: true },
+  { name: 'Kumral',      coat: '#b8662d', mane: '#5a2e12', silk: '#9b59b6', cap: '#ffffff', cloth: '#ffffff' },
+  { name: 'Ak Yele',     coat: '#efe8da', mane: '#b9b0a0', silk: '#ff8a1a', cap: '#1b1b1b', cloth: '#ffffff' },
+  { name: 'Sen',         coat: '#6b3a1e', mane: '#1f120a', silk: '#ffd23d', cap: '#e8172c', cloth: '#e8172c', player: true }
+];
+
+/* Oynanış RNG'si (tohumlu) — görsel/ses rastgeleliğinden ayrı; aynı tohum = aynı rakip yarışı */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+/* =====================================================================
+   HAYALET YARIŞ — sunucusuz. Kod = tohum + zorluk + oyuncunun atışları (zaman, açı, güç).
+   Fizik deterministik olduğu için hayalet, kodu çözen cihazda birebir yeniden hesaplanır.
+   Doğrulama: sürüm, ayar parmak izi, sağlama toplamı, fiziksel olarak mümkün atış aralıkları
+   ve beyan edilen puanın yeniden hesaplanan puanla eşleşmesi.
+   ===================================================================== */
+const GHOST = { prefix: 'RAB1-', version: 1, maxShots: 300, diffs: ['easy', 'normal', 'hard'] };
+function fnv1a(bytes) { let h = 0x811c9dc5; for (const b of bytes) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
+function cfgFingerprint() {
+  const a = CONFIG.ai, pick = d => [d.interval, d.spread, d.probs];
+  const json = JSON.stringify([CONFIG.board, CONFIG.physics, CONFIG.holes, CONFIG.shot.minSpeed, CONFIG.shot.maxSpeed, CONFIG.shot.maxAngleDeg,
+    pick(a.easy), pick(a.normal), pick(a.hard), CONFIG.race.finishPoints, CONFIG.race.countdown, CONFIG.timing.newBallAfterHit, CONFIG.timing.newBallAfterMiss]);
+  return fnv1a(new TextEncoder().encode(json)) & 0xffff;
+}
+function b64urlEncode(bytes) { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function b64urlDecode(str) {
+  const s = str.replace(/-/g, '+').replace(/_/g, '/'); const pad = s + '==='.slice((s.length + 3) % 4);
+  const bin = atob(pad); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out;
+}
+function encodeGhost(g) {
+  const name = new TextEncoder().encode((g.name || '').slice(0, 12)).slice(0, 36);
+  const n = Math.min(g.shots.length, GHOST.maxShots);
+  const buf = new DataView(new ArrayBuffer(1 + 2 + 1 + 4 + 4 + 1 + 1 + 1 + name.length + 2 + n * 6 + 4));
+  let o = 0;
+  buf.setUint8(o++, GHOST.version); buf.setUint16(o, cfgFingerprint()); o += 2;
+  buf.setUint8(o++, GHOST.diffs.indexOf(g.diff)); buf.setUint32(o, g.seed >>> 0); o += 4;
+  buf.setUint32(o, Math.round(g.end * 100)); o += 4; buf.setUint8(o++, g.pts); buf.setUint8(o++, g.place);
+  buf.setUint8(o++, name.length); for (const b of name) buf.setUint8(o++, b);
+  buf.setUint16(o, n); o += 2;
+  for (let i = 0; i < n; i++) {
+    const sh = g.shots[i];
+    buf.setUint16(o, Math.round(sh.t * 100)); o += 2;
+    buf.setInt16(o, Math.round(sh.a * 100)); o += 2;
+    buf.setUint16(o, Math.round(sh.p * 10000)); o += 2;
+  }
+  const bytes = new Uint8Array(buf.buffer);
+  buf.setUint32(o, fnv1a(bytes.subarray(0, o)));
+  return GHOST.prefix + b64urlEncode(bytes);
+}
+function decodeGhost(code) {
+  try {
+    const c = String(code || '').replace(/\s+/g, '');
+    if (!c.startsWith(GHOST.prefix)) return { ok: false, err: 'Bu bir hayalet kodu değil (RAB1- ile başlamalı).' };
+    const bytes = b64urlDecode(c.slice(GHOST.prefix.length));
+    if (bytes.length < 22) return { ok: false, err: 'Kod eksik veya bozuk.' };
+    const dv = new DataView(bytes.buffer); const end = bytes.length - 4;
+    if (dv.getUint32(end) !== fnv1a(bytes.subarray(0, end))) return { ok: false, err: 'Kod bozuk (sağlama tutmuyor). Tamamını kopyaladığından emin ol.' };
+    let o = 0; const ver = dv.getUint8(o++);
+    if (ver !== GHOST.version) return { ok: false, err: 'Bu kod oyunun farklı bir sürümünden.' };
+    const fp = dv.getUint16(o); o += 2;
+    if (fp !== cfgFingerprint()) return { ok: false, err: 'Bu kod oyunun farklı bir sürümünden (fizik/rakip ayarları farklı).' };
+    const di = dv.getUint8(o++); if (!GHOST.diffs[di]) return { ok: false, err: 'Kod bozuk (zorluk).' };
+    const seed = dv.getUint32(o); o += 4; const endT = dv.getUint32(o) / 100; o += 4;
+    const pts = dv.getUint8(o++), place = dv.getUint8(o++), nl = dv.getUint8(o++);
+    if (o + nl + 2 > end) return { ok: false, err: 'Kod bozuk.' };
+    const name = new TextDecoder().decode(bytes.subarray(o, o + nl)).replace(/[\u0000-\u001f<>]/g, '').slice(0, 12); o += nl;
+    const n = dv.getUint16(o); o += 2;
+    if (n > GHOST.maxShots || o + n * 6 !== end) return { ok: false, err: 'Kod bozuk (atış listesi).' };
+    const shots = [];
+    for (let i = 0; i < n; i++) { shots.push({ t: dv.getUint16(o) / 100, a: dv.getInt16(o + 2) / 100, p: dv.getUint16(o + 4) / 10000 }); o += 6; }
+    return { ok: true, data: { seed, diff: GHOST.diffs[di], end: endT, pts, place, name: name || 'Hayalet', shots } };
+  } catch (e) { return { ok: false, err: 'Kod okunamadı.' }; }
+}
+/* Atışları yeniden oynatıp puan olaylarını üretir; fiziksel olarak mümkün olmayan kayıtları reddeder */
+function buildGhostEvents(d) {
+  const S = CONFIG.shot, Tm = CONFIG.timing, SINK = 0.34, TOL = 0.06;
+  let earliest = 0; const events = [];
+  for (const sh of d.shots) {
+    if (!(sh.p >= 0 && sh.p <= 1) || Math.abs(sh.a) > S.maxAngleDeg + 1e-9) return { ok: false, err: 'Kod geçersiz (atış değerleri).' };
+    if (sh.t + TOL < earliest) return { ok: false, err: 'Kod geçersiz (atışlar fiziksel olarak mümkün değil).' };
+    if (sh.t > d.end + TOL) return { ok: false, err: 'Kod geçersiz (yarış bittikten sonra atış).' };
+    const r = simulateShot(sh.a, sh.p, true);
+    if (r.hit) events.push({ t: sh.t + r.t, pts: r.pts });
+    earliest = sh.t + r.t + (r.hit ? SINK + Tm.newBallAfterHit : Tm.newBallAfterMiss);
+  }
+  const F = CONFIG.race.finishPoints, sumUpTo = T => Math.min(F, events.filter(e => e.t <= T).reduce((n, e) => n + e.pts, 0));
+  if (sumUpTo(d.end - 0.03) !== d.pts && sumUpTo(d.end + 0.03) !== d.pts) return { ok: false, err: 'Kod geçersiz (puan atışlarla uyuşmuyor).' };
+  return { ok: true, events };
+}
+function dailySeed(date) {
+  const dt = date || new Date();
+  const ymd = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  return { seed: fnv1a(new TextEncoder().encode('rab-daily-' + ymd)), label: `${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}.${dt.getFullYear()}` };
+}
+
+/* ---------------- yardımcılar ---------------- */
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const rand = (a, b) => a + Math.random() * (b - a);
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOut = t => 1 - (1 - t) * (1 - t);
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const t = amt < 0 ? 0 : 255, p = Math.abs(amt);
+  r = Math.round(r + (t - r) * p); g = Math.round(g + (t - g) * p); b = Math.round(b + (t - b) * p);
+  return `rgb(${r},${g},${b})`;
+}
+function rr(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function line(c, x1, y1, x2, y2) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+function outlinedText(c, txt, x, y, fill, lw = 3) {
+  c.lineJoin = 'round'; c.lineWidth = lw; c.strokeStyle = 'rgba(0,0,0,0.7)'; c.strokeText(txt, x, y); c.fillStyle = fill; c.fillText(txt, x, y);
+}
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+/* ---------------- delikler ---------------- */
+const HOLES = [];
+for (const row of CONFIG.holes) for (const x of row.xs)
+  HOLES.push({ x, y: row.y, r: row.r, pts: row.pts, color: CONFIG.colors[row.pts], flash: 0 });
+
+/* =====================================================================
+   FİZİK — saf fonksiyonlar (testte de kullanılıyor)
+   ===================================================================== */
+function makeBall() {
+  const B = CONFIG.board;
+  return { x: B.startX, y: B.startY, vx: 0, vy: 0, z: 0, vz: 0, hole: null, t: 0, roll: 0,
+           state: 'ready', sinkT: 0, spawnT: 0, cap: null, sx0: 0, sy0: 0,
+           apexX: null, apexY: null, maxY: B.startY, backHit: false, rimOuts: 0, v0: 0,
+           rec: HOLES.map(() => ({ d: 1e9, dx: 0, dy: 0, sp: 0, up: true, enters: 0, passes: 0, rimOut: false })) };
+}
+function launchBall(b, angleDeg, power) {
+  const S = CONFIG.shot;
+  const v = S.minSpeed + (S.maxSpeed - S.minSpeed) * clamp(power, 0, 1);
+  const a = angleDeg * Math.PI / 180;
+  b.vx = v * Math.sin(a); b.vy = v * Math.cos(a); b.state = 'rolling'; b.t = 0; b.v0 = v;
+}
+/* Doğru parçası (x0,y0)+t·(dx,dy) ile çemberin kesişim aralığı [tA,tB] (t ∈ ℝ), kesişim yoksa null */
+function segCircle(x0, y0, dx, dy, cx, cy, r) {
+  const fx = x0 - cx, fy = y0 - cy, a = dx * dx + dy * dy, bq = 2 * (fx * dx + fy * dy), cq = fx * fx + fy * fy - r * r;
+  if (a < 1e-12) return cq < 0 ? [-Infinity, Infinity] : null;
+  const disc = bq * bq - 4 * a * cq; if (disc <= 0) return null;
+  const sq = Math.sqrt(disc); return [(-bq - sq) / (2 * a), (-bq + sq) / (2 * a)];
+}
+/* Tek fizik adımı. Konum sabit ivmeyle 2. dereceden; delik giriş/çıkış anı adım içinde tam hesaplanır
+   (sonuç adım frekansına daha az bağlı). Top merkezi delik üstündeyken desteksiz kalır ve düşer:
+   hızlı top yeterince derine inmeden karşı ağza ulaşır → geçer veya ağızdan döner. */
+function stepBall(b, dt, holes, ev) {
+  const C = CONFIG.physics, B = CONFIG.board, r = B.ballR;
+  const sp = Math.hypot(b.vx, b.vy), prevVy = b.vy;
+  let ax = 0, ay = -C.slopeG;
+  if (sp > 1e-3) { ax -= C.rollFriction * b.vx / sp; ay -= C.rollFriction * b.vy / sp; }
+  const x0 = b.x, y0 = b.y;
+  let x1 = x0 + b.vx * dt + 0.5 * ax * dt * dt, y1 = y0 + b.vy * dt + 0.5 * ay * dt * dt;
+  b.vx += ax * dt; b.vy += ay * dt;
+  b.roll += sp * dt; b.t += dt;
+
+  // ---- delikler
+  const sx = x1 - x0, sy = y1 - y0;
+  let H = b.hole, iv = null;
+  if (H) { iv = segCircle(x0, y0, sx, sy, H.x, H.y, H.r); if (!iv || iv[1] <= 0) { b.hole = null; b.z = 0; b.vz = 0; H = null; iv = null; } }
+  if (!H) {
+    let bestT = 2;
+    for (const h of holes) {
+      const q = segCircle(x0, y0, sx, sy, h.x, h.y, h.r);
+      if (q && q[1] > 0 && q[0] < 1 && Math.max(0, q[0]) < bestT) { bestT = Math.max(0, q[0]); H = h; iv = q; }
+    }
+    if (H) { b.hole = H; b.z = 0; b.vz = 0; b.rec[holes.indexOf(H)].enters++; }
+  }
+  if (H) {
+    const hi = holes.indexOf(H), rec = b.rec[hi];
+    const tA = Math.max(0, iv[0]), tB = Math.min(1, iv[1]), tin = (tB - tA) * dt, g = C.holeFallG;
+    const need = C.holeCaptureDepth - b.z;
+    const tc = (-b.vz + Math.sqrt(b.vz * b.vz + 2 * g * Math.max(0, need))) / g;   // derinliğe ulaşma süresi
+    if (tc <= tin) {
+      const tt = tA + tc / dt; b.x = x0 + sx * tt; b.y = y0 + sy * tt; b.z = C.holeCaptureDepth;
+      ev.push(['capture', H]); return true;
+    }
+    b.z += b.vz * tin + 0.5 * g * tin * tin; b.vz += g * tin;
+    const f = Math.min(1, b.z / C.holeCaptureDepth);
+    { const px = x0 + sx * tB - H.x, py = y0 + sy * tB - H.y, d = Math.hypot(px, py);
+      if (d > 1e-4) { b.vx -= px / d * C.holePull * f * tin; b.vy -= py / d * C.holePull * f * tin; } }
+    if (iv[1] < 1) {                                     // bu adımda ağızdan çıkıyor
+      const ex = x0 + sx * iv[1], ey = y0 + sy * iv[1], nx = (ex - H.x) / H.r, ny = (ey - H.y) / H.r;
+      const vr = b.vx * nx + b.vy * ny;
+      if (f > 0.08 && vr > 0) {
+        const k = (1 + C.rimRestitution) * Math.pow(f, 1.5);
+        b.vx -= nx * vr * k; b.vy -= ny * vr * k;
+        const loss = 1 - C.rimSpeedLoss * f; b.vx *= loss; b.vy *= loss;
+        ev.push(['rim', f]);
+      }
+      if (b.vx * nx + b.vy * ny >= 0) {                  // gerçekten çıktı
+        if (f > 0.08) { b.rimOuts++; rec.rimOut = true; }
+        rec.passes++; b.hole = null; b.z = 0; b.vz = 0;
+        const rem = (1 - iv[1]) * dt; x1 = ex + b.vx * rem; y1 = ey + b.vy * rem;
+      } else { x1 = H.x + nx * (H.r - 0.01); y1 = H.y + ny * (H.r - 0.01); }   // ağızdan içeri sekti
+    }
+  }
+  b.x = x1; b.y = y1;
+  if (b.y > b.maxY) b.maxY = b.y;
+  if (prevVy > 0 && b.vy <= 0 && b.apexY === null) { b.apexX = b.x; b.apexY = b.y; }
+
+  // ---- duvarlar (deliklerle temas bölgeleri çakışmaz)
+  if (b.x < r) { b.x = r; if (b.vx < 0) { ev.push(['wall', -b.vx]); b.vx = -b.vx * C.wallRestitution; b.vy *= C.wallTangentKeep; } }
+  if (b.x > B.W - r) { b.x = B.W - r; if (b.vx > 0) { ev.push(['wall', b.vx]); b.vx = -b.vx * C.wallRestitution; b.vy *= C.wallTangentKeep; } }
+  if (b.y > B.L - r) {
+    b.y = B.L - r;
+    if (b.vy > 0) {
+      ev.push(['back', b.vy]); b.backHit = true;
+      if (b.apexY === null) { b.apexX = b.x; b.apexY = b.y; }
+      b.vy = -b.vy * C.backRestitution; b.vx *= C.wallTangentKeep;
+    }
+  }
+  // ---- geri bildirim kaydı: her deliğe en yakın geçiş (tüm uçuş)
+  for (let i = 0; i < holes.length; i++) {
+    const h = holes[i], dx = b.x - h.x, dy = b.y - h.y, d = Math.hypot(dx, dy), n = b.rec[i];
+    if (d < n.d) { n.d = d; n.dx = dx; n.dy = dy; n.sp = Math.hypot(b.vx, b.vy); n.up = b.apexY === null; }
+  }
+  if (b.y < B.returnY && b.vy < 0) { ev.push(['return']); return true; }
+  if (b.t > C.maxShotTime) { ev.push(['return']); return true; }
+  return false;
+}
+/* Iska teşhisi — GÖZLEM ile ÖNERİ ayrı.
+   Gözlem: topun gerçekte yaptığı (en yakın geçtiği delik, ağızdan dönüş/üstünden geçiş, duvar).
+   Öneri: aynı deterministik fizikle küçük düzeltmeler denenir; isabet getiren en küçük değişiklik söylenir.
+   Hiçbir düzeltme isabet getirmiyorsa öneri tarafsız kalır (yanlış yönlendirme yerine). */
+function holeGen(h) { return `${h.pts} puanlık deliğin`; }
+function missObservation(b) {
+  const first = CONFIG.holes[0];
+  if (b.backHit) return { text: 'Top arka duvara çarptı', hole: -1 };
+  if (b.maxY < first.y - first.r - 1) return { text: 'Top deliklere ulaşamadı', hole: -1 };
+  let best = 0, bs = 1e9;
+  b.rec.forEach((n, i) => { const sc = n.d - HOLES[i].r; if (sc < bs) { bs = sc; best = i; } });
+  const h = HOLES[best], n = b.rec[best];
+  if (n.rimOut) return { text: `${holeGen(h)} ağzından döndü`, hole: best };
+  if (n.passes > 0) return { text: `${holeGen(h)} üstünden geçti`, hole: best };
+  return { text: `${holeGen(h)} ${n.dx > 0 ? 'sağından' : 'solundan'} geçti`, hole: best };
+}
+function suggestFix(angle, power, preferHole) {
+  const tries = [];
+  for (let k = 1; k <= 12; k++) { tries.push({ dp: k / 100, da: 0, cost: k }, { dp: -k / 100, da: 0, cost: k }); }
+  for (let k = 1; k <= 12; k++) { tries.push({ dp: 0, da: k * 0.5, cost: k * 0.75 }, { dp: 0, da: -k * 0.5, cost: k * 0.75 }); }
+  tries.sort((a, b) => a.cost - b.cost);
+  let any = null;
+  for (const t of tries) {
+    const p = power + t.dp, a = angle + t.da;
+    if (p < 0 || p > 1 || Math.abs(a) > CONFIG.shot.maxAngleDeg) continue;
+    const r = simulateShot(a, p, true);
+    if (!r.hit) continue;
+    const hit = { ...t, hole: r.hole, pts: r.pts };
+    if (preferHole < 0 || r.hole === preferHole) return hit;
+    if (!any) any = hit;
+  }
+  return any;
+}
+function missFeedback(b, angle, power) {
+  const obs = missObservation(b);
+  if (angle === undefined) return { t: '', s: obs.text, obs, fix: null };
+  const fix = suggestFix(angle, power, obs.hole);
+  if (!fix) return { t: 'Farklı bir açı dene', s: obs.text, obs, fix: null, kind: 'none' };
+  let t, kind;
+  if (fix.dp > 0) { kind = 'short'; t = fix.dp <= 0.03 ? 'Çok az kısa' : 'Biraz kısa'; }
+  else if (fix.dp < 0) { kind = 'strong'; t = fix.dp >= -0.03 ? 'Çok az güçlü' : 'Fazla güçlü'; }
+  else { kind = 'dir'; t = fix.da < 0 ? (fix.da >= -1.5 ? '← Bir tık sola' : '← Biraz sola') : (fix.da <= 1.5 ? 'Bir tık sağa →' : 'Biraz sağa →'); }
+  return { t, s: obs.text, obs, fix, kind };
+}
+function simulateShot(angleDeg, power, noFb) {
+  const b = makeBall(); launchBall(b, angleDeg, power);
+  const ev = [], h = 1 / CONFIG.physics.hz; let walls = 0, rims = 0, after = false;
+  for (let i = 0; i < 20000; i++) {
+    ev.length = 0; stepBall(b, h, HOLES, ev);
+    for (const e of ev) {
+      if (e[0] === 'wall' || e[0] === 'back') walls++;
+      if (e[0] === 'rim') rims++;
+      if (e[0] === 'capture') return { hit: true, pts: e[1].pts, hole: HOLES.indexOf(e[1]), t: b.t, walls, rims, late: b.apexY !== null };
+      if (e[0] === 'return') return { hit: false, pts: 0, hole: -1, t: b.t, walls, rims, fb: noFb ? null : missFeedback(b, angleDeg, power), apex: [b.apexX, b.apexY] };
+    }
+  }
+  return { hit: false, pts: 0, hole: -1, t: b.t, walls, rims };
+}
+
+
+/* =====================================================================
+   SES — WebAudio ile sentezleniyor (dosya yok)
+   Safari: context "suspended" / "interrupted" olabilir; her kullanıcı etkileşiminde resume denenir.
+   "closed" ise tek bir yeni context kurulur (eski düğümler bırakılır, çoğaltma yok).
+   ===================================================================== */
+const SFX = (() => {
+  let ac = null, master = null, noiseBuf = null, rollG = null, rollF = null, rollSrc = null;
+  let muted = store.get('rab_muted') === '1';
+  function build() {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try {
+      ac = new AC(); master = ac.createGain(); master.gain.value = muted ? 0 : 0.9; master.connect(ac.destination);
+      noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      rollSrc = ac.createBufferSource(); rollSrc.buffer = noiseBuf; rollSrc.loop = true;
+      rollF = ac.createBiquadFilter(); rollF.type = 'lowpass'; rollF.frequency.value = 300;
+      rollG = ac.createGain(); rollG.gain.value = 0;
+      rollSrc.connect(rollF).connect(rollG).connect(master); rollSrc.start();
+    } catch (e) { ac = null; }
+  }
+  function unlock() {
+    if (ac && ac.state === 'closed') { try { rollSrc && rollSrc.disconnect(); master && master.disconnect(); } catch (e) {} ac = null; }
+    if (!ac) build();
+    if (ac && ac.state !== 'running') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+  }
+  function ok() { return ac && ac.state === 'running'; }
+  function env(g, t0, a, d, peak) {
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t0 + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + d);
+  }
+  function tone(f, d, o = {}) {
+    if (!ok()) return; const t0 = ac.currentTime + (o.delay || 0);
+    const osc = ac.createOscillator(); osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t0);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t0 + d);
+    const g = ac.createGain(); env(g, t0, o.a || 0.005, d, o.g || 0.2);
+    osc.connect(g).connect(master); osc.start(t0); osc.stop(t0 + d + 0.1);
+  }
+  function noise(d, o = {}) {
+    if (!ok()) return; const t0 = ac.currentTime + (o.delay || 0);
+    const s = ac.createBufferSource(); s.buffer = noiseBuf;
+    const f = ac.createBiquadFilter(); f.type = o.type || 'bandpass'; f.frequency.value = o.f || 1000; f.Q.value = o.q || 1;
+    const g = ac.createGain(); env(g, t0, o.a || 0.003, d, o.g || 0.2);
+    s.connect(f).connect(g).connect(master); s.start(t0, Math.random() * 0.5); s.stop(t0 + d + 0.1);
+  }
+  return {
+    unlock,
+    get state() { return ac ? ac.state : 'none'; },
+    get ctx() { return ac; },   // test için
+    suspend() { try { if (ac && ac.state === 'running') ac.suspend().catch(() => {}); } catch (e) {} },
+    get muted() { return muted; },
+    toggle() {
+      muted = !muted; store.set('rab_muted', muted ? '1' : '0');
+      if (ac && master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ac.currentTime, 0.02); return muted;
+    },
+    setRoll(v) { if (!ok()) return; rollG.gain.setTargetAtTime(v * 0.24, ac.currentTime, 0.04); rollF.frequency.setTargetAtTime(160 + v * 700, ac.currentTime, 0.05); },
+    launch(p) { noise(0.14, { f: 450, q: 0.7, g: 0.18 + 0.2 * p }); },
+    bounce(i) { tone(150, 0.08, { g: 0.28 * i, to: 90 }); noise(0.05, { f: 1500, q: 1.3, g: 0.14 * i }); },
+    rim(i) { tone(1750, 0.05, { type: 'triangle', g: 0.07 * i }); tone(2350, 0.04, { g: 0.05 * i, delay: 0.02 }); },
+    drop() { noise(0.12, { f: 280, q: 0.8, g: 0.35 }); tone(280, 0.22, { to: 80, g: 0.3 }); },
+    score(p) { const n = [523.25, 659.25, 783.99, 1046.5]; for (let i = 0; i <= p; i++) tone(n[i], 0.15, { type: 'square', g: 0.06, delay: 0.08 * i + 0.06 }); },
+    whoosh() { noise(0.35, { f: 1800, q: 0.6, g: 0.08, a: 0.12 }); },
+    horse(p) { tone(784 * (1 + p * 0.12), 0.28, { type: 'triangle', g: 0.09 }); tone(1568, 0.2, { g: 0.04, delay: 0.05 }); },
+    clack(loud) { noise(0.03, { f: 2600, q: 4, g: loud ? 0.16 : 0.05 }); tone(loud ? 420 : 380, 0.03, { type: 'square', g: loud ? 0.05 : 0.015 }); },  // mekanik puan çarkı
+    rollback() { noise(0.45, { f: 220, q: 0.9, g: 0.16, a: 0.04 }); tone(110, 0.08, { g: 0.12, delay: 0.32 }); tone(95, 0.08, { g: 0.1, delay: 0.42 }); },  // top dönüş oluğu
+    rankUp() { tone(880, 0.1, { type: 'triangle', g: 0.07 }); tone(1175, 0.16, { type: 'triangle', g: 0.07, delay: 0.08 }); },
+    rankDown() { tone(392, 0.16, { type: 'triangle', g: 0.05, to: 330 }); },
+    beat(urg) { tone(70 + urg * 20, 0.09, { g: 0.12 + urg * 0.06, to: 45 }); noise(0.03, { f: 3000, q: 2, g: 0.03 + urg * 0.03, delay: 0.005 }); },
+    miss() { tone(240, 0.18, { type: 'triangle', to: 150, g: 0.07 }); },
+    pop() { tone(900, 0.05, { g: 0.05 }); },
+    tick() { tone(1500, 0.02, { g: 0.03 }); },
+    count(go) { tone(go ? 988 : 659, go ? 0.35 : 0.14, { type: 'square', g: 0.08 }); },
+    finish(win) {
+      const seq = win ? [523, 659, 784, 1047, 1319] : [440, 392, 349, 262];
+      seq.forEach((f, i) => tone(f, 0.26, { type: 'triangle', g: 0.13, delay: i * 0.12 }));
+      noise(1.6, { f: 1600, q: 0.4, g: win ? 0.12 : 0.05, a: 0.3 });
+    }
+  };
+})();
+
+/* =====================================================================
+   DÜZEN ve PROJEKSİYON
+   ===================================================================== */
+const stage = document.getElementById('stage');
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const staticCv = document.createElement('canvas'), sctx = staticCv.getContext('2d');
+let VW = 0, VH = 0, DPR = 1;
+const L = {}; let P = {};
+
+function readInset(side) {
+  const d = document.createElement('div');
+  d.style.cssText = `position:fixed;left:0;top:0;visibility:hidden;padding-top:var(--sa${side[0]})`;
+  document.body.appendChild(d); const v = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return v;
+}
+function proj(x, y) {
+  const s = 1 / (1 + P.k * y / CONFIG.board.L);
+  return { x: P.cx + (x - CONFIG.board.W / 2) * P.sx * s, y: P.h0 + (P.nearY - P.h0) * s, s };
+}
+function layout() {
+  VW = stage.clientWidth; VH = stage.clientHeight;
+  DPR = Math.min(G.quality === 'low' ? 1.25 : 2.5, window.devicePixelRatio || 1);   // düşük kalite: daha az piksel
+  cv.width = staticCv.width = Math.round(VW * DPR); cv.height = staticCv.height = Math.round(VH * DPR);
+  const safeTop = readInset('top'), safeBot = readInset('bottom');
+  const hudH = 44, top = safeTop + hudH, avail = VH - top - safeBot;
+  const trackH = Math.round(avail * CONFIG.view.trackShare);
+  L.hud = { y: safeTop, h: hudH };
+  L.track = { x: 8, y: top + 2, w: VW - 16, h: trackH - 4 };
+  const T = L.track;
+  L.lanesTop = T.y + T.h * 0.21;
+  L.laneH = (T.y + T.h - 5 - L.lanesTop) / 6;
+  L.hs = Math.min(L.laneH / 31, (T.w - 70) / 260);
+  L.noseStart = T.x + 22 + 60 * L.hs;
+  L.finishX = T.x + T.w - 16;
+  const py0 = top + trackH + 4, py1 = VH - safeBot - 4, ph = py1 - py0;
+  L.plat = { y: py0, h: ph, b: py1 };
+  const nearW = Math.min(VW * 0.8, ph * 0.95);
+  const nearY = py1 - ph * 0.15, farY = py0 + ph * 0.085, k = CONFIG.view.perspective;
+  P = { k, cx: VW / 2, sx: nearW / CONFIG.board.W, nearY, h0: (farY * (1 + k) - nearY) / k, ph };
+  // kontrol ölçeği: tam güç kaydırma mesafesi ekrana göre ölçeklenir, başparmak için sınırlandırılır
+  const S = CONFIG.shot;
+  L.fullPower = clamp(ph * S.fullPowerFrac, S.fullPowerMin, S.fullPowerMax);
+  L.minSwipe = L.fullPower * S.minSwipeFrac;
+  const tut = document.getElementById('tut');
+  tut.style.top = (T.y + 8) + 'px';
+  buildStatic();
+}
+
+
+/* =====================================================================
+   OYUN DURUMU
+   ===================================================================== */
+const G = {
+  screen: 'menu',   // menu | tutorial | countdown | racing | finishing | results
+  paused: false, pauseReason: '', diff: 'easy', t: 0, raceT: 0, cd: 0, lastCd: 0, goFlash: 0,
+  racers: [], player: null, ball: null, nextBallIn: 0, acc: 0, aim: null, kAim: null,
+  popups: [], parts: [], comets: [], stats: null, order: null, winner: null, finishT: 0, crossT: 0,
+  resultShown: false, races: 0, lastShot: null, feedback: null, dispRank: 0, rankFx: null,
+  statusFlash: 0, tut: null, rng: Math.random, seed: 0, beatT: 0, readyAt: 0, toast: null,
+  mode: 'normal', ghostData: null, ghostRacer: null, rec: null, lastCode: null, menuDiff: 'easy', dailyLabel: '',
+  quality: store.get('rab_quality') === 'low' ? 'low' : 'high', qualityLocked: !!store.get('rab_quality'),
+  reduced: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches),
+  get lowFx() { return this.quality === 'low' || this.reduced; }
+};
+const F_PTS = () => CONFIG.race.finishPoints;
+
+function prepRace(seed) {
+  const D = CONFIG.ai[G.diff];
+  G.seed = seed === undefined ? (Math.random() * 2 ** 32) >>> 0 : seed >>> 0;
+  G.rng = mulberry32(G.seed);
+  const rr_ = (a, b) => a + G.rng() * (b - a);
+  G.racers = RACERS_DEF.map((d, i) => ({
+    ...d, lane: i, points: 0, disp: 0, phase: Math.random() * TAU, gallop: 0, lastT: 0, shots: 0, hits: 0,
+    flash: 0, lastStep: 0, shotFx: null, skill: d.player ? 1 : rr_(1 - D.spread, 1 + D.spread), nextShot: 0
+  }));
+  G.player = G.racers.find(r => r.player);
+  G.ghostRacer = null;
+  if (G.mode === 'ghost' && G.ghostData && G.ghostData.events) {
+    const gd = G.ghostData, pl = G.player;
+    G.ghostRacer = { name: `${gd.name} (hayalet)`, ghost: true, coat: '#cfd8ff', mane: '#8a96c8', silk: '#a9b8ff', cap: '#ffffff', cloth: '#7f8fd6',
+      lane: pl.lane, points: 0, disp: 0, phase: Math.random() * TAU, gallop: 0, lastT: 0, shots: 0, hits: 0, flash: 0, lastStep: 0, shotFx: null,
+      skill: 1, nextShot: Infinity, events: gd.events, evIdx: 0 };
+    G.racers.push(G.ghostRacer);
+  }
+  G.rec = { shots: [] }; G.lastCode = null;
+  for (const r of G.racers) if (!r.player && !r.ghost) r.nextShot = rr_(0.6, 1.6) + rr_(D.interval[0], D.interval[1]) * 0.4 / r.skill;
+  G.raceT = 0; G.cd = CONFIG.race.countdown; G.lastCd = 99; G.goFlash = 0;
+  G.ball = makeBall(); G.ball.spawnT = 1; G.nextBallIn = 0; G.acc = 0; G.aim = null; G.kAim = null;
+  G.popups.length = 0; G.parts.length = 0; G.comets.length = 0;
+  G.order = null; G.winner = null; G.finishT = 0; G.crossT = 0; G.resultShown = false;
+  G.feedback = null; G.rankFx = null; G.dispRank = 0; G.paused = false; G.pauseReason = ''; G.beatT = 0;
+  G.readyAt = 0; G.lastShot = null;
+  G.stats = { shots: 0, hits: 0, miss: 0, by: { 1: 0, 2: 0, 3: 0 }, fb: { short: 0, strong: 0, dir: 0, none: 0 }, aimTime: 0 };
+  for (const h of HOLES) h.flash = 0;
+  resetClock();
+}
+function hideOverlays() { for (const id of ['menu', 'result', 'pause', 'ghost']) { const el = document.getElementById(id); if (el) el.classList.remove('show'); } }
+function startRace(seed) {
+  SFX.unlock(); prepRace(seed); G.screen = 'countdown'; G.races++; G.tut = null;
+  hideOverlays(); syncUi(); announce('Yarış başlıyor. Üç, iki, bir.');
+}
+function startTutorial() {
+  SFX.unlock(); prepRace(); G.screen = 'tutorial';
+  G.tut = { step: 1, tries: 0, stepTries: 0, done: false, doneT: 0 };
+  setTut('<span class="k">ÖĞRETİCİ 1/2 · RAKİP YOK</span>Parmağın gösterdiği gibi <b>eğik yukarı sürükle</b>, sayı <b>' +
+    Math.round(CONFIG.tutorial.step1.power * 100) + '</b> civarındayken <b>bırak</b>. Hedef: parlayan sarı delik.');
+  hideOverlays(); syncUi();
+}
+function finishTutorial() {
+  store.set(CONFIG.tutorial.storageKey, '1');
+  $('tut').classList.remove('show');
+  startRace();
+}
+function setTut(html) { $('tutTxt').innerHTML = html; announce($('tutTxt').textContent); }
+function rankRacers() {
+  return [...G.racers].sort((a, b) => b.points - a.points || a.lastT - b.lastT || b.lane - a.lane || (a.ghost ? 1 : 0) - (b.ghost ? 1 : 0));
+}
+/* Gerçek puan anında değişir; HUD, sıra ve atın hedefi aynı değeri kullanır. Kazanan bu anda belirlenir. */
+function addPoints(r, pts) {
+  if (G.screen !== 'racing') return false;            // bitiş kararından sonra puan değişmez
+  r.points = Math.min(F_PTS(), r.points + pts); r.lastT = G.raceT; r.hits++;
+  if (!r.player) trackPopup(r, '+' + pts, r.silk, false);
+  if (r.points >= F_PTS()) {
+    G.winner = r; G.screen = 'finishing'; G.finishT = G.raceT; G.order = rankRacers();
+    G.aim = null; G.kAim = null; syncUi();
+  }
+  return true;
+}
+
+/* ---------------- güncelleme (sabit mantık adımıyla çağrılır) ---------------- */
+function update(dt) {
+  G.t += dt;
+  if (G.screen === 'countdown') {
+    G.cd -= dt; const c = Math.ceil(G.cd);
+    if (c !== G.lastCd && c > 0) { G.lastCd = c; SFX.count(false); }
+    if (G.cd <= 0) { G.screen = 'racing'; G.goFlash = 1; SFX.count(true); G.readyAt = G.raceT; }
+  }
+  if (G.goFlash > 0) G.goFlash -= dt * 1.3;
+  if (G.screen === 'racing' || G.screen === 'finishing') G.raceT += dt;
+  if (G.screen === 'racing') { updateAI(); updateGhost(); updateBeat(dt); }
+  if (G.tut && G.tut.done && G.screen === 'tutorial' && G.t - G.tut.doneT > 2.0) finishTutorial();
+  updateBall(dt);
+  updateComets(dt);
+  updateHorses(dt);
+  updateRank(dt);
+  updateFx(dt);
+  if (G.screen === 'finishing') {
+    if (!G.crossT && G.winner.disp >= 0.999) {           // kazanan at çizgiyi görsel olarak geçti
+      G.crossT = G.raceT; SFX.finish(G.winner.player); if (G.winner.player && !G.reduced) confetti();
+      announce(G.winner.player ? 'Kazandın!' : `${G.winner.name} kazandı.`);
+    }
+    if (!G.resultShown && ((G.crossT && G.raceT - G.crossT > CONFIG.race.crossHold) || G.raceT - G.finishT > CONFIG.race.resultFallback)) showResults();
+  }
+}
+function updateAI() {
+  const D = CONFIG.ai[G.diff];
+  for (const r of G.racers) {
+    if (r.player || G.raceT < r.nextShot) continue;
+    r.shots++;
+    let u = G.rng(), pts = 0;
+    for (const k of [3, 2, 1]) { if (u < D.probs[k]) { pts = k; break; } u -= D.probs[k]; }
+    r.shotFx = { t: 0, pts };
+    if (pts) addPoints(r, pts);
+    if (G.screen !== 'racing') return;
+    r.nextShot = G.raceT + (D.interval[0] + G.rng() * (D.interval[1] - D.interval[0])) / r.skill;
+  }
+}
+function updateGhost() {
+  const g = G.ghostRacer; if (!g) return;
+  while (g.evIdx < g.events.length && g.events[g.evIdx].t <= G.raceT) {
+    const e = g.events[g.evIdx++]; g.shotFx = { t: 0, pts: e.pts };
+    addPoints(g, e.pts);
+    if (G.screen !== 'racing') return;
+  }
+}
+function leaderInfo() {
+  const lead = rankRacers()[0];
+  return { lead, rem: F_PTS() - lead.points, me: F_PTS() - G.player.points };
+}
+function updateBeat(dt) {               // son düzlükte hızlanan ritim
+  const { rem } = leaderInfo(), H = CONFIG.race.homeStretch;
+  if (rem > H) { G.beatT = 0; return; }
+  const urg = clamp(1 - (rem - 1) / Math.max(1, H - 1), 0, 1);
+  G.beatT -= dt;
+  if (G.beatT <= 0) { SFX.beat(urg); G.beatT = lerp(0.62, 0.3, urg); }
+}
+function updateBall(dt) {
+  const b = G.ball;
+  for (const h of HOLES) if (h.flash > 0) h.flash = Math.max(0, h.flash - dt * 1.6);
+  if (G.statusFlash > 0) G.statusFlash -= dt;
+  if (!b) {
+    G.nextBallIn -= dt;
+    if (G.nextBallIn <= 0 && G.screen !== 'results') { G.ball = makeBall(); G.readyAt = G.raceT; if (canAim()) SFX.pop(); }
+    SFX.setRoll(0); return;
+  }
+  b.spawnT += dt;
+  if (b.state === 'rolling') {
+    const h = 1 / CONFIG.physics.hz, ev = [];
+    G.acc += dt;
+    while (G.acc >= h - 1e-9 && b.state === 'rolling') {
+      G.acc -= h; ev.length = 0; stepBall(b, h, HOLES, ev);
+      for (const e of ev) handleEvent(b, e);
+    }
+    SFX.setRoll(b.state === 'rolling' && !b.hole ? clamp(Math.hypot(b.vx, b.vy) / CONFIG.shot.maxSpeed, 0, 1) : 0);
+  } else SFX.setRoll(0);
+  if (b.state === 'sinking') {
+    b.sinkT += dt;
+    if (b.sinkT > 0.34) { G.ball = null; G.nextBallIn = CONFIG.timing.newBallAfterHit; }
+  }
+}
+function tutorialOnHit(h) {
+  const T = G.tut;
+  G.player.points += h.pts;
+  if (T.step === 1) {
+    T.step = 2; T.stepTries = 0;
+    setTut(`<span class="k">ÖĞRETİCİ 2/2 · YARDIM AZALDI</span>Harika, <b>+${h.pts}</b>! Atın ilerledi. Şimdi kendin dene: parlayan <b>mavi 2 puanlık</b> deliklerden birine.`);
+  } else {
+    T.done = true; T.doneT = G.t;
+    setTut(`<span class="k">HAZIRSIN</span><b>+${h.pts}</b> — iki isabet! Yarış başlıyor…`);
+  }
+}
+function tutorialOnMiss(fb) {
+  const T = G.tut; T.tries++; T.stepTries++;
+  const tip = T.step === 1
+    ? (T.stepTries >= 3 ? ` Parmağını <b>ok boyunca</b> sürükle, sayı <b>${Math.round(CONFIG.tutorial.step1.power * 100)}</b> olunca bırak.` : ' Soluk ok son atışın; parmağı ve hedef çizgiyi takip et.')
+    : (T.stepTries >= CONFIG.tutorial.step2HintAfter ? ' İpucu açıldı: hedef ok ve güç çizgisi gösteriliyor.' : ' Soluk ok son atışın; ona göre düzelt.');
+  setTut(`<span class="k">ÖĞRETİCİ ${T.step}/2 · DENEME ${T.stepTries}</span><b>${fb.t}</b> (${fb.s}).${tip}`);
+}
+function handleEvent(b, e) {
+  switch (e[0]) {
+    case 'wall': case 'back': if (e[1] > 10) SFX.bounce(clamp(e[1] / 150, 0.12, 1)); break;
+    case 'rim': if (e[1] > 0.15) SFX.rim(e[1]); break;
+    case 'capture': {
+      const h = e[1];
+      b.state = 'sinking'; b.cap = h; b.sinkT = 0; b.sx0 = b.x; b.sy0 = b.y; h.flash = 1;
+      SFX.drop();
+      if (G.lastShot) { G.lastShot.result = '+' + h.pts; G.lastShot.hole = HOLES.indexOf(h); }
+      G.feedback = null;
+      const p = proj(h.x, h.y);
+      let scored = false;
+      if (G.screen === 'tutorial' && G.tut && !G.tut.done) { tutorialOnHit(h); scored = true; }
+      else if (addPoints(G.player, h.pts)) { scored = true; G.stats.hits++; G.stats.by[h.pts]++; }
+      if (scored) {
+        SFX.score(h.pts);
+        burst(p.x, p.y, h.color, 16 + h.pts * 8);
+        platPopup(p.x, p.y - 10, '+' + h.pts, h.color, 1.1 + h.pts * 0.2, 0.85);
+        launchComet(p.x, p.y, h.pts, h.color);
+        if (G.screen !== 'tutorial') announce(`+${h.pts} puan. Toplam ${G.player.points}. Sıra ${(G.order || rankRacers()).indexOf(G.player) + 1}.`);
+      }
+      break;
+    }
+    case 'return': {
+      b.state = 'gone'; G.ball = null; G.nextBallIn = CONFIG.timing.newBallAfterMiss;
+      SFX.rollback();
+      if (G.lastShot) G.lastShot.result = 'miss';
+      if (G.screen === 'racing' || (G.screen === 'tutorial' && G.tut && !G.tut.done)) {
+        const fb = G.lastShot ? missFeedback(b, G.lastShot.angle, G.lastShot.power) : missFeedback(b);
+        if (G.lastShot) G.lastShot.hole = fb.fix ? fb.fix.hole : fb.obs.hole;
+        G.feedback = { title: fb.t, sub: fb.s, kind: fb.kind || 'none', age: 0, life: 1.9 };
+        SFX.miss();
+        if (G.screen === 'racing') { G.stats.miss++; G.stats.fb[fb.kind || 'none']++; }
+        else tutorialOnMiss(fb);
+        announce(`Iska. ${fb.t}. ${fb.s}.`);
+      }
+      break;
+    }
+  }
+}
+/* isabet → at: delikten oyuncunun atına giden ışık izi (puan zaten verilmiştir; bu görsel bağdır) */
+function launchComet(x, y, pts, color) {
+  G.comets.push({ x0: x, y0: y, x, y, pts, color, t: 0, trail: [] });
+  SFX.whoosh();
+}
+function updateComets(dt) {
+  const D = CONFIG.anim.cometTime;
+  for (const c of G.comets) {
+    c.t += dt;
+    const k = easeOut(clamp(c.t / D, 0, 1));
+    const hp = horsePos(G.player), tx = hp.x + 6 * L.hs, ty = hp.y - 6 * L.hs;
+    const mx = (c.x0 + tx) / 2 + (c.x0 < VW / 2 ? 50 : -50), my = (c.y0 + ty) / 2;
+    c.x = (1 - k) * (1 - k) * c.x0 + 2 * (1 - k) * k * mx + k * k * tx;
+    c.y = (1 - k) * (1 - k) * c.y0 + 2 * (1 - k) * k * my + k * k * ty;
+    c.trail.push([c.x, c.y]); if (c.trail.length > 14) c.trail.shift();
+    if (c.t >= D && !c.done) {
+      c.done = true; G.player.flash = 1;
+      trackPopup(G.player, '+' + c.pts, '#ffd23d', true);
+      burst(tx, ty, '#ffd23d', 14); SFX.horse(c.pts);
+    }
+  }
+  G.comets = G.comets.filter(c => !c.done);
+}
+function updateHorses(dt) {
+  const F = F_PTS(), A = CONFIG.anim;
+  for (const r of G.racers) {
+    const target = r.points / F, diff = target - r.disp;
+    const ease = (G.screen === 'finishing' && r === G.winner) ? A.winnerEase : A.horseEase;
+    r.disp += diff * (1 - Math.exp(-dt * ease));
+    if (Math.abs(target - r.disp) < 0.0008) r.disp = target;
+    const step = Math.floor(r.disp * F + 1e-6);
+    if (step > r.lastStep) { r.lastStep = step; if (r.player || G.racers.indexOf(r) % 2 === 0) SFX.clack(r.player); }
+    const want = clamp(diff * A.gallopGain, 0, 1);
+    r.gallop += (want - r.gallop) * (1 - Math.exp(-dt * 8));
+    r.phase += dt * (A.idleRate + A.gallopRate * r.gallop);
+    if (r.flash > 0) r.flash = Math.max(0, r.flash - dt * 1.4);
+    if (r.shotFx) { r.shotFx.t += dt; if (r.shotFx.t > 0.9) r.shotFx = null; }
+  }
+}
+function updateRank(dt) {
+  if (!G.player || G.screen === 'menu' || G.screen === 'tutorial') { G.dispRank = 0; return; }
+  const rank = (G.order || rankRacers()).indexOf(G.player) + 1;
+  if (G.dispRank && rank !== G.dispRank) {
+    G.rankFx = { t: 0, up: rank < G.dispRank, rank };
+    if (G.screen === 'racing') { (rank < G.dispRank ? SFX.rankUp : SFX.rankDown)(); announce(`${rank}. sıradasın.`); }
+  }
+  G.dispRank = rank;
+  if (G.rankFx) { G.rankFx.t += dt; if (G.rankFx.t > 1.6) G.rankFx = null; }
+  if (G.toast) { G.toast.t += dt; if (G.toast.t > 3) G.toast = null; }
+}
+
+/* ---------------- efektler (düşük kalite / azaltılmış harekette seyreltilir) ---------------- */
+function burst(x, y, color, n) {
+  if (G.lowFx) n = Math.ceil(n * 0.35);
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, TAU), s = rand(40, 190);
+    G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, g: 380, life: rand(0.35, 0.7), t: 0, color: Math.random() < 0.3 ? '#fff' : color, size: rand(1.5, 3.5) });
+  }
+}
+function confetti() {
+  const T = L.track, cols = ['#ffd23d', '#ff3b4e', '#3b8cff', '#22b45a', '#ff86c6', '#fff'];
+  const n = G.lowFx ? 40 : 110;
+  for (let i = 0; i < n; i++)
+    G.parts.push({ x: rand(T.x, T.x + T.w), y: T.y + rand(-10, 20), vx: rand(-40, 40), vy: rand(20, 120), g: 90, life: rand(1.6, 2.8), t: 0, color: cols[i % cols.length], size: rand(2.5, 4.5), conf: true, rot: rand(0, TAU) });
+}
+function trackPopup(r, text, color, big) { G.popups.push({ kind: 'track', r, text, color, t: 0, life: big ? 1.2 : 0.9, big }); }
+function platPopup(x, y, text, color, scale, life) { G.popups.push({ kind: 'plat', x, y, text, color, t: 0, life: life || 0.9, scale }); }
+function updateFx(dt) {
+  for (const p of G.parts) { p.t += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.rot !== undefined) p.rot += dt * 6; }
+  G.parts = G.parts.filter(p => p.t < p.life);
+  if (G.parts.length > 400) G.parts.splice(0, G.parts.length - 400);
+  for (const p of G.popups) p.t += dt;
+  G.popups = G.popups.filter(p => p.t < p.life);
+  if (G.feedback) { G.feedback.age += dt; if (G.feedback.age > G.feedback.life) G.feedback = null; }
+}
+
+/* =====================================================================
+   GİRİŞ — dokunmatik, fare (yalnız sol tuş) ve klavye
+   Kurallar: yalnız birincil pointer nişan alır; ikinci parmak, pointercancel, capture kaybı,
+   ekran boyutu/yön değişimi nişanı İPTAL eder (atış üretmez). Atış yalnız pointerup ile olur.
+   ===================================================================== */
+function local(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function aimParams(a) {
+  const S = CONFIG.shot, dx = a.x - a.sx, dy = a.y - a.sy, len = Math.hypot(dx, dy);
+  const valid = len >= L.minSwipe && -dy > L.minSwipe * 0.5;
+  const angle = clamp(Math.atan2(dx, -dy) * 180 / Math.PI * S.angleGain, -S.maxAngleDeg, S.maxAngleDeg);
+  const power = dy < 0 ? clamp(len / L.fullPower, 0, 1) : 0;
+  return { valid, angle, power, len };
+}
+/* Belirli açı/güç için ekranda yapılması gereken kaydırma (öğretici parmağı ve testler kullanır) */
+function swipeFor(angleDeg, power) {
+  const b = G.ball || makeBall(), p = proj(b.x, b.y);
+  const a = angleDeg / CONFIG.shot.angleGain * Math.PI / 180, len = power * L.fullPower;
+  return { sx: p.x, sy: p.y, ex: p.x + Math.sin(a) * len, ey: p.y - Math.cos(a) * len };
+}
+function rotBlocked() { return !!(window.matchMedia && matchMedia('(orientation: landscape) and (max-height: 520px) and (pointer: coarse)').matches); }
+function canAim() {
+  return !G.paused && !rotBlocked() && (G.screen === 'racing' || (G.screen === 'tutorial' && G.tut && !G.tut.done)) && G.ball && G.ball.state === 'ready';
+}
+function tryLaunch(angleDeg, power) {
+  if (!canAim()) return false;
+  const n = CONFIG.shot.noiseDeg;
+  angleDeg = Math.round(angleDeg * 100) / 100; power = Math.round(power * 10000) / 10000;   // hayalet kodunun hassasiyeti
+  launchBall(G.ball, angleDeg + (n ? rand(-n, n) : 0), power);
+  if (G.screen === 'racing' && G.rec) G.rec.shots.push({ t: Math.round(G.raceT * 100) / 100, a: angleDeg, p: power });
+  G.acc = 0; G.lastShot = { angle: angleDeg, power, result: null, hole: -1 };
+  G.feedback = null; G.kAim = null;
+  if (G.screen === 'racing') { G.stats.shots++; G.stats.aimTime += Math.max(0, G.raceT - G.readyAt); }
+  SFX.launch(power);
+  return true;
+}
+function cancelAim() { if (G.aim) { const id = G.aim.id; G.aim = null; try { cv.releasePointerCapture(id); } catch (e) {} } }
+cv.addEventListener('pointerdown', e => {
+  SFX.unlock();
+  if (e.pointerType === 'mouse' && e.button !== 0) return;          // sağ/orta tuş nişan başlatmaz
+  if (!e.isPrimary) { cancelAim(); return; }                        // ikinci parmak: iptal
+  e.preventDefault();
+  if (G.aim) return;
+  const pt = local(e);
+  if (pt.y < proj(0, CONFIG.shot.grabMaxY).y || pt.y > L.plat.b + 4) return;
+  if (!canAim()) { G.statusFlash = 0.6; return; }
+  G.kAim = null;
+  G.aim = { id: e.pointerId, sx: pt.x, sy: pt.y, x: pt.x, y: pt.y, lastPw: 0 };
+  try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+});
+cv.addEventListener('pointermove', e => {
+  if (!G.aim || e.pointerId !== G.aim.id) return;
+  if (e.pointerType === 'mouse' && !(e.buttons & 1)) { cancelAim(); return; }  // tuş dışarıda bırakıldı
+  const pt = local(e); G.aim.x = pt.x; G.aim.y = pt.y; e.preventDefault();
+  const pw = Math.floor(aimParams(G.aim).power * 10);
+  if (pw !== G.aim.lastPw) { G.aim.lastPw = pw; SFX.tick(); }
+});
+function releaseAim(e) {
+  if (!G.aim || e.pointerId !== G.aim.id) return;
+  const pt = local(e); G.aim.x = pt.x; G.aim.y = pt.y;
+  const A = aimParams(G.aim); G.aim = null;                          // önce temizle: sonraki capture kaybı işlem üretmez
+  if (A.valid) tryLaunch(A.angle, A.power);
+  else if (G.ball) { const p = proj(G.ball.x, G.ball.y); platPopup(p.x, p.y - 40, 'Daha uzun yukarı kaydır', '#fff6e3', 0.7, 1.1); }
+}
+cv.addEventListener('pointerup', releaseAim);
+window.addEventListener('pointerup', e => { if (G.aim && e.pointerId === G.aim.id && e.target !== cv) releaseAim(e); });  // capture desteklenmezse
+cv.addEventListener('pointercancel', e => { if (G.aim && e.pointerId === G.aim.id) cancelAim(); });
+cv.addEventListener('lostpointercapture', e => { if (G.aim && e.pointerId === G.aim.id) cancelAim(); });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+// Kaydırma/jest engeli yalnız oyun alanında (menüler yakınlaştırılabilir ve kaydırılabilir)
+cv.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+cv.addEventListener('touchstart', e => { if (e.touches.length > 1) cancelAim(); }, { passive: true });
+document.addEventListener('gesturestart', e => { if (e.target === cv) e.preventDefault(); });
+cv.addEventListener('selectstart', e => e.preventDefault());
+
+/* Klavye: ←/→ açı, ↑/↓ güç (Shift = büyük adım), Boşluk/Enter at, P/Esc duraklat */
+document.addEventListener('keydown', e => {
+  const k = e.key;
+  if ((k === 'Escape' || k === 'p' || k === 'P') && ['tutorial', 'countdown', 'racing'].includes(G.screen)) {
+    e.preventDefault(); G.paused ? resumeGame() : pauseGame(); return;
+  }
+  if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON' && (k === ' ' || k === 'Enter')) return;
+  if (!canAim()) return;
+  const S = CONFIG.shot, big = e.shiftKey ? 5 : 1;
+  const ka = G.kAim || { angle: G.lastShot ? G.lastShot.angle : 0, power: G.lastShot ? G.lastShot.power : 0.5 };
+  let used = true;
+  if (k === 'ArrowLeft') ka.angle = clamp(ka.angle - S.keyAngleStep * big, -S.maxAngleDeg, S.maxAngleDeg);
+  else if (k === 'ArrowRight') ka.angle = clamp(ka.angle + S.keyAngleStep * big, -S.maxAngleDeg, S.maxAngleDeg);
+  else if (k === 'ArrowUp') ka.power = clamp(ka.power + S.keyPowerStep * big, 0, 1);
+  else if (k === 'ArrowDown') ka.power = clamp(ka.power - S.keyPowerStep * big, 0, 1);
+  else if (k === ' ' || k === 'Enter') { if (G.kAim) { SFX.unlock(); tryLaunch(ka.angle, ka.power); } else G.kAim = ka; e.preventDefault(); return; }
+  else used = false;
+  if (used) { SFX.unlock(); e.preventDefault(); G.kAim = ka; cancelAim(); }
+});
+
+/* =====================================================================
+   ÇİZİM — statik katman (yeniden boyutlandırmada bir kez)
+   ===================================================================== */
+function buildStatic() {
+  const c = sctx; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, VW, VH);
+  const bg = c.createLinearGradient(0, 0, 0, VH); bg.addColorStop(0, '#2a170b'); bg.addColorStop(1, '#170c05');
+  c.fillStyle = bg; c.fillRect(0, 0, VW, VH);
+  c.strokeStyle = 'rgba(255,220,170,0.035)'; c.lineWidth = 1;
+  for (let x = 0; x < VW; x += 22) line(c, x + 0.5, 0, x + 0.5, VH);
+  drawTrackStatic(c);
+  drawPlatStatic(c);
+}
+
+function drawTrackStatic(c) {
+  const T = L.track;
+  const wood = c.createLinearGradient(0, T.y, 0, T.y + T.h);
+  wood.addColorStop(0, '#8a5428'); wood.addColorStop(1, '#5b3417');
+  c.fillStyle = wood; rr(c, T.x - 5, T.y - 3, T.w + 10, T.h + 8, 10); c.fill();
+  c.save(); rr(c, T.x, T.y, T.w, T.h, 7); c.clip();
+  const skyH = L.lanesTop - T.y;
+  const sky = c.createLinearGradient(0, T.y, 0, L.lanesTop);
+  sky.addColorStop(0, '#8fc0e6'); sky.addColorStop(1, '#e9dcc0');
+  c.fillStyle = sky; c.fillRect(T.x, T.y, T.w, skyH + 2);
+  c.fillStyle = 'rgba(255,255,255,0.7)';
+  for (const [fx, fy, fr] of [[0.18, 0.18, 9], [0.24, 0.16, 7], [0.62, 0.12, 8], [0.68, 0.14, 6]]) {
+    c.beginPath(); c.ellipse(T.x + T.w * fx, T.y + skyH * fy + 4, fr * 1.8, fr * 0.7, 0, 0, TAU); c.fill();
+  }
+  const gsY = T.y + skyH * 0.42, gsH = skyH * 0.5;
+  c.fillStyle = '#d8d0c0'; c.fillRect(T.x, gsY, T.w * 0.62, gsH);
+  c.fillStyle = '#8b2f2f'; c.fillRect(T.x, gsY - 4, T.w * 0.62, 5);
+  c.fillStyle = '#b9ae99';
+  for (let i = 0; i < 4; i++) c.fillRect(T.x, gsY + 4 + i * gsH / 4.5, T.w * 0.62, 1);
+  const cols = ['#c0392b', '#2c3e50', '#f1c40f', '#ecf0f1', '#2980b9', '#16a085'];
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let y = gsY + 6; y < gsY + gsH - 2; y += 4)
+    for (let x = T.x + 3; x < T.x + T.w * 0.62 - 3; x += 4) { c.fillStyle = cols[(rnd() * cols.length) | 0]; c.fillRect(x + rnd() * 1.5, y, 1.6, 1.6); }
+  for (const fx of [0.2, 0.42]) {
+    const x = T.x + T.w * fx; c.fillStyle = '#efe7d6';
+    c.beginPath(); c.moveTo(x - 6, gsY - 3); c.lineTo(x, gsY - 20); c.lineTo(x + 6, gsY - 3); c.fill();
+    c.fillStyle = '#5a6b7a'; c.fillRect(x - 1, gsY - 26, 2, 7);
+  }
+  c.fillStyle = '#5f9c4a'; c.fillRect(T.x + T.w * 0.62, gsY + gsH * 0.35, T.w * 0.38, gsH * 0.65);
+  c.fillStyle = '#3d7a34';
+  for (let x = T.x + T.w * 0.63; x < T.x + T.w; x += 11) { c.beginPath(); c.arc(x, gsY + gsH * 0.4, 6, 0, TAU); c.fill(); }
+  c.fillStyle = '#7fbf5c'; c.fillRect(T.x, gsY + gsH, T.w, L.lanesTop - gsY - gsH);
+  c.strokeStyle = '#ffffff'; c.lineWidth = 1.5; line(c, T.x, L.lanesTop - 2.5, T.x + T.w, L.lanesTop - 2.5);
+  c.lineWidth = 0.8; for (let x = T.x + 4; x < T.x + T.w; x += 9) line(c, x, L.lanesTop - 2.5, x, L.lanesTop - 6);
+
+  for (let i = 0; i < 6; i++) {
+    const y0 = L.lanesTop + i * L.laneH;
+    const g = c.createLinearGradient(0, y0, 0, y0 + L.laneH);
+    g.addColorStop(0, i % 2 ? '#2fb04c' : '#36ba54'); g.addColorStop(1, i % 2 ? '#22903c' : '#279a42');
+    c.fillStyle = g; c.fillRect(T.x, y0, T.w, L.laneH);
+    c.fillStyle = 'rgba(0,0,0,0.22)'; c.fillRect(T.x, y0 + L.laneH - 3, T.w, 3);
+    c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(T.x, y0, T.w, 1);
+    c.strokeStyle = 'rgba(255,255,255,0.05)'; c.lineWidth = 1;
+    for (let x = T.x + (i * 7) % 13; x < T.x + T.w; x += 13) line(c, x, y0 + 4, x + 5, y0 + L.laneH - 5);
+  }
+  const pl = RACERS_DEF.findIndex(d => d.player), py = L.lanesTop + pl * L.laneH;
+  c.fillStyle = 'rgba(255,210,61,0.16)'; c.fillRect(T.x, py, T.w, L.laneH - 3);
+  c.strokeStyle = 'rgba(255,210,61,0.75)'; c.lineWidth = 1.5; c.strokeRect(T.x + 0.75, py + 0.75, T.w - 1.5, L.laneH - 4.5);
+  const F = CONFIG.race.finishPoints;
+  for (let k = 4; k < F; k += 4) {
+    const x = lerp(L.noseStart, L.finishX, k / F);
+    c.strokeStyle = 'rgba(255,255,255,0.22)'; c.setLineDash([3, 4]); c.lineWidth = 1;
+    line(c, x, L.lanesTop, x, L.lanesTop + 6 * L.laneH - 3); c.setLineDash([]);
+    c.fillStyle = 'rgba(255,255,255,0.85)'; c.font = '700 9px system-ui'; c.textAlign = 'center';
+    c.fillText(String(k), x, L.lanesTop - 8);
+  }
+  const fx = L.finishX, sq = 4;
+  for (let y = L.lanesTop, j = 0; y < L.lanesTop + 6 * L.laneH; y += sq, j++)
+    for (let i = 0; i < 2; i++) { c.fillStyle = (i + j) % 2 ? '#111' : '#fff'; c.fillRect(fx + i * sq, y, sq, sq); }
+  c.fillStyle = '#e8172c'; rr(c, fx - 16, T.y + 4, 40, 14, 3); c.fill();
+  c.fillStyle = '#fff'; c.font = '800 9px system-ui'; c.textAlign = 'center'; c.fillText('BİTİŞ', fx + 4, T.y + 14.2);
+  c.fillStyle = '#ddd'; c.fillRect(fx + 3, T.y + 18, 2, L.lanesTop - T.y - 18);
+  for (let i = 0; i < 6; i++) {
+    const y = L.lanesTop + i * L.laneH + L.laneH / 2 - 1, isP = RACERS_DEF[i].player;
+    c.fillStyle = isP ? '#ffd23d' : 'rgba(0,0,0,0.45)';
+    rr(c, T.x + 3, y - 8, isP ? 24 : 16, 16, 5); c.fill();
+    c.fillStyle = isP ? '#3a2108' : '#fff'; c.font = `800 ${isP ? 9 : 10}px system-ui`; c.textAlign = 'center';
+    c.fillText(isP ? 'SEN' : String(i + 1), T.x + (isP ? 15 : 11), y + 3.5);
+  }
+  c.restore();
+}
+
+function quad(c, a, b, d, e) { c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.lineTo(d.x, d.y); c.lineTo(e.x, e.y); c.closePath(); }
+function holeEllipse(h, extra) {
+  const p = proj(h.x, h.y), rx = (h.r + extra) * P.sx * p.s;
+  const yT = proj(h.x, h.y + h.r + extra).y, yB = proj(h.x, h.y - h.r - extra).y;
+  return { x: p.x, y: (yT + yB) / 2, rx, ry: (yB - yT) / 2 };
+}
+function drawPlatStatic(c) {
+  const B = CONFIG.board, W = B.W, Ln = B.L;
+  const cab = c.createLinearGradient(0, L.plat.y, 0, L.plat.b);
+  cab.addColorStop(0, '#3b200e'); cab.addColorStop(1, '#4e2c13');
+  c.fillStyle = cab; rr(c, 4, L.plat.y, VW - 8, L.plat.h, 12); c.fill();
+  const railW = 7;
+  for (const side of [-1, 1]) {
+    const x0 = side < 0 ? -railW : W, x1 = side < 0 ? 0 : W + railW;
+    const g = c.createLinearGradient(proj(x0, 0).x, 0, proj(x1, 0).x, 0);
+    g.addColorStop(0, side < 0 ? '#6b3d1b' : '#a8682f'); g.addColorStop(1, side < 0 ? '#a8682f' : '#6b3d1b');
+    c.fillStyle = g; quad(c, proj(x0, -16), proj(x1, -16), proj(x1, Ln + 4), proj(x0, Ln + 4)); c.fill();
+  }
+  const p00 = proj(0, 0), pW0 = proj(W, 0), pWL = proj(W, Ln), p0L = proj(0, Ln);
+  const felt = c.createLinearGradient(0, p00.y, 0, p0L.y);
+  felt.addColorStop(0, '#2b9a44'); felt.addColorStop(1, '#4cc062');
+  c.fillStyle = felt; quad(c, p00, pW0, pWL, p0L); c.fill();
+  for (let y = 11; y < Ln; y += 11) {
+    const a = proj(0, y), b = proj(W, y);
+    c.strokeStyle = 'rgba(0,0,0,0.13)'; c.lineWidth = 1.2; line(c, a.x, a.y, b.x, b.y);
+    c.strokeStyle = 'rgba(255,255,255,0.07)'; c.lineWidth = 1; line(c, a.x, a.y - 1.2, b.x, b.y - 1.2);
+  }
+  c.strokeStyle = 'rgba(0,0,0,0.3)'; c.lineWidth = 2;
+  line(c, p00.x, p00.y, p0L.x, p0L.y); line(c, pW0.x, pW0.y, pWL.x, pWL.y);
+  // atış bölgesi işareti
+  const g0 = proj(0, CONFIG.shot.grabMaxY);
+  c.strokeStyle = 'rgba(255,255,255,0.12)'; c.setLineDash([5, 6]); c.lineWidth = 1;
+  line(c, g0.x, g0.y, proj(W, CONFIG.shot.grabMaxY).x, g0.y); c.setLineDash([]);
+  // geri dönüş oluğu
+  const t0 = proj(0, -14), t1 = proj(W, -14);
+  const tr = c.createLinearGradient(0, t0.y, 0, p00.y);
+  tr.addColorStop(0, '#0f3d1a'); tr.addColorStop(1, '#1b5a28');
+  c.fillStyle = tr; quad(c, t0, t1, pW0, p00); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,0.25)'; c.lineWidth = 1.5; line(c, p00.x, p00.y, pW0.x, pW0.y);
+  c.strokeStyle = 'rgba(200,240,255,0.35)'; c.lineWidth = 2; line(c, t0.x - 8, t0.y + 1, t1.x + 8, t1.y + 1);
+  // arka duvar
+  const bwH = 16 * P.sx * p0L.s, bl = proj(-railW, Ln + 4), br = proj(W + railW, Ln + 4);
+  const bw = c.createLinearGradient(0, bl.y - bwH, 0, bl.y);
+  bw.addColorStop(0, '#8a5428'); bw.addColorStop(1, '#4a2a12');
+  c.fillStyle = bw; c.fillRect(bl.x, bl.y - bwH, br.x - bl.x, bwH);
+  c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(p0L.x, p0L.y - 2, pWL.x - p0L.x, 3);
+  // delikler
+  for (const h of HOLES) {
+    const o = holeEllipse(h, 2.1), i = holeEllipse(h, 0);
+    c.fillStyle = 'rgba(0,0,0,0.25)'; c.beginPath(); c.ellipse(o.x, o.y + 1.5, o.rx, o.ry, 0, 0, TAU); c.fill();
+    const rg = c.createLinearGradient(0, o.y - o.ry, 0, o.y + o.ry);
+    rg.addColorStop(0, shade(h.color, 0.35)); rg.addColorStop(1, shade(h.color, -0.25));
+    c.fillStyle = rg; c.beginPath(); c.ellipse(o.x, o.y, o.rx, o.ry, 0, 0, TAU); c.fill();
+    const ig = c.createRadialGradient(i.x, i.y + i.ry * 0.35, 0, i.x, i.y, i.rx);
+    ig.addColorStop(0, '#000'); ig.addColorStop(0.7, '#0b0b0b'); ig.addColorStop(1, '#2b2b2b');
+    c.fillStyle = ig; c.beginPath(); c.ellipse(i.x, i.y, i.rx, i.ry, 0, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1;
+    c.beginPath(); c.ellipse(o.x, o.y, o.rx, o.ry, 0, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+    // puan etiketi (deliğin arkasında, renkten bağımsız okunur)
+    const lp = proj(h.x, h.y + h.r + 4.2), lr = Math.max(7, 4.2 * P.sx * lp.s);
+    c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.arc(lp.x, lp.y + 1, lr, 0, TAU); c.fill();
+    c.fillStyle = shade(h.color, -0.1); c.beginPath(); c.arc(lp.x, lp.y, lr, 0, TAU); c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 1.2; c.stroke();
+    c.font = `900 ${Math.round(lr * 1.35)}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    outlinedText(c, String(h.pts), lp.x, lp.y + 0.5, '#fff', 2.4);
+    c.textBaseline = 'alphabetic';
+  }
+  // sıra rozetleri (raylar)
+  for (const row of CONFIG.holes) {
+    for (const xx of [-railW / 2, W + railW / 2]) {
+      const p = proj(xx, row.y), rad = Math.max(6, 7 * p.s);
+      c.fillStyle = CONFIG.colors[row.pts]; c.beginPath(); c.arc(p.x, p.y, rad, 0, TAU); c.fill();
+      c.strokeStyle = 'rgba(0,0,0,0.4)'; c.lineWidth = 1.5; c.stroke();
+      c.font = `900 ${Math.round(rad * 1.3)}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      outlinedText(c, String(row.pts), p.x, p.y + 0.5, '#fff', 2); c.textBaseline = 'alphabetic';
+    }
+  }
+}
+
+/* =====================================================================
+   ÇİZİM — at ve jokey
+   ===================================================================== */
+function drawLeg(c, hx, hy, p, g, front, col) {
+  const sw = Math.sin(p);
+  let a1, a2;
+  if (front) { a1 = 0.12 + g * 0.8 * sw; a2 = a1 - g * (0.15 + 1.0 * Math.max(0, Math.sin(p + 1.3))); }
+  else { a1 = -0.06 + g * 0.7 * sw; a2 = a1 + g * (0.2 + 0.8 * Math.max(0, -Math.sin(p + 0.9))); }
+  const L1 = 9.5, L2 = 9;
+  const kx = hx + Math.sin(a1) * L1, ky = hy + Math.cos(a1) * L1;
+  const fx = kx + Math.sin(a2) * L2, fy = ky + Math.cos(a2) * L2;
+  c.strokeStyle = col; c.lineCap = 'round';
+  c.lineWidth = 4.4; line(c, hx, hy, kx, ky);
+  c.lineWidth = 2.5; line(c, kx, ky, fx, fy);
+  c.fillStyle = '#17110d'; c.beginPath(); c.ellipse(fx + 0.6, fy + 0.6, 1.9, 1.2, 0, 0, TAU); c.fill();
+}
+function drawHorse(c, R, x, y, s) {
+  const ph = R.phase, g = R.gallop;
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = 'rgba(0,0,0,0.25)'; c.beginPath(); c.ellipse(2, 22.5, 21, 2.8, 0, 0, TAU); c.fill();
+  if (R.player) {
+    const pulse = 0.5 + 0.5 * Math.sin(G.t * 5);
+    c.fillStyle = `rgba(255,210,61,${0.25 + 0.2 * pulse + 0.4 * R.flash})`; c.beginPath(); c.ellipse(2, 22, 27 + 8 * R.flash, 4.5 + R.flash * 2, 0, 0, TAU); c.fill();
+    if (R.flash > 0) {
+      const k = 1 - R.flash;
+      c.strokeStyle = `rgba(255,226,122,${R.flash})`; c.lineWidth = 2.5;
+      c.beginPath(); c.ellipse(4, -2, 26 + 26 * k, 22 + 18 * k, 0, 0, TAU); c.stroke();
+      const gl = c.createRadialGradient(4, -2, 2, 4, -2, 36);
+      gl.addColorStop(0, `rgba(255,236,150,${0.55 * R.flash})`); gl.addColorStop(1, 'rgba(255,236,150,0)');
+      c.fillStyle = gl; c.beginPath(); c.arc(4, -2, 36, 0, TAU); c.fill();
+    }
+  }
+  c.translate(0, -Math.abs(Math.sin(ph)) * 2.4 * g);
+  const coat = R.coat, dark = shade(coat, -0.32), outline = 'rgba(0,0,0,0.35)';
+  drawLeg(c, 11, 3, ph + 0.7, g, true, dark);
+  drawLeg(c, -12, 2, ph + 2.7, g, false, dark);
+  c.strokeStyle = R.mane; c.lineCap = 'round'; c.lineWidth = 3.4;
+  c.beginPath(); c.moveTo(-16, -3); c.quadraticCurveTo(-24, -5 - 2 * g, -27 - 2 * g, 5 + Math.sin(ph * 2) * 2.2 * g); c.stroke();
+  c.fillStyle = coat; c.strokeStyle = R.player ? 'rgba(255,210,61,0.9)' : outline; c.lineWidth = R.player ? 1.3 : 0.8;
+  c.beginPath();
+  c.moveTo(-16, -3);
+  c.bezierCurveTo(-14, -9, 6, -10, 12, -7);
+  c.bezierCurveTo(18, -4, 18, 5, 13, 6.5);
+  c.bezierCurveTo(5, 9.5, -8, 9.5, -14, 6.5);
+  c.bezierCurveTo(-19, 4, -19, -1, -16, -3);
+  c.closePath(); c.fill(); c.stroke();
+  c.beginPath();
+  c.moveTo(9, -6);
+  c.bezierCurveTo(13, -13, 17, -19, 21.5, -22.5);
+  c.lineTo(26.5, -21.5);
+  c.lineTo(32.5, -14.5);
+  c.quadraticCurveTo(34, -11.5, 31, -11);
+  c.lineTo(25.5, -13);
+  c.bezierCurveTo(21, -11, 18, -4, 16, 2);
+  c.closePath(); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(22.5, -21.5); c.lineTo(23.2, -26.5); c.lineTo(25.3, -21.8); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#0d0907'; c.beginPath(); c.arc(25.8, -18.3, 0.9, 0, TAU); c.fill();
+  c.fillStyle = shade(coat, -0.45); c.beginPath(); c.arc(31.6, -12.6, 0.8, 0, TAU); c.fill();
+  c.strokeStyle = R.mane; c.lineWidth = 2.4;
+  c.beginPath(); c.moveTo(21, -22); c.bezierCurveTo(16.5, -18, 13, -12.5, 9.5, -7.5); c.stroke();
+  if (R.spots) {
+    c.fillStyle = 'rgba(255,255,255,0.35)';
+    for (const [sx, sy, sr] of [[-9, -2, 2], [-3, 1, 1.6], [3, -3, 1.8], [-12, 2, 1.4], [7, 1, 1.3]]) { c.beginPath(); c.arc(sx, sy, sr, 0, TAU); c.fill(); }
+  }
+  drawLeg(c, 13, 3.5, ph, g, true, coat);
+  drawLeg(c, -10, 2.5, ph + 2.0, g, false, coat);
+  c.fillStyle = R.cloth; rr(c, -9.5, -6.5, 10.5, 8.5, 1.6); c.fill();
+  c.strokeStyle = 'rgba(0,0,0,0.25)'; c.lineWidth = 0.6; c.stroke();
+  c.fillStyle = R.player ? '#fff' : '#222'; c.font = '900 6.4px system-ui'; c.textAlign = 'center';
+  c.fillText(R.player ? '★' : String(R.lane + 1), -4.2, 0.2);
+  const silkD = shade(R.silk, -0.25);
+  c.lineCap = 'round';
+  c.strokeStyle = '#f4f1ea'; c.lineWidth = 3.4; line(c, -1, -9, 5, -4.5);
+  c.strokeStyle = '#1d1d1d'; c.lineWidth = 2.6; line(c, 5, -4.5, 2.5, 0.5);
+  c.strokeStyle = R.silk; c.lineWidth = 6; line(c, -1.5, -9.5, 8, -15);
+  if (R.player) { c.strokeStyle = '#e8172c'; c.lineWidth = 1.4; line(c, 1, -14.5, 5, -9.5); }
+  c.strokeStyle = silkD; c.lineWidth = 2.6; line(c, 7.5, -14, 15, -9.5);
+  c.strokeStyle = 'rgba(40,25,10,0.85)'; c.lineWidth = 0.7; line(c, 15, -9.5, 30, -12.5);
+  c.fillStyle = '#e8b98f'; c.beginPath(); c.arc(11.3, -18.3, 3, 0, TAU); c.fill();
+  c.fillStyle = R.cap; c.beginPath(); c.arc(11.1, -19, 3.35, Math.PI, 0); c.closePath(); c.fill();
+  c.fillRect(12, -19.4, 4.2, 1.2);
+  c.strokeStyle = 'rgba(0,0,0,0.3)'; c.lineWidth = 0.5; c.beginPath(); c.arc(11.1, -19, 3.35, Math.PI, 0); c.stroke();
+  c.restore();
+}
+
+
+/* =====================================================================
+   ÇİZİM — dinamik katman
+   ===================================================================== */
+function glow(c, color, blur) { if (!G.lowFx) { c.shadowColor = color; c.shadowBlur = blur; } }
+function horsePos(r) {
+  const x = lerp(L.noseStart, L.finishX, r.disp) - 33 * L.hs;
+  const y = L.lanesTop + r.lane * L.laneH + L.laneH * 0.86 - 22 * L.hs;
+  return { x, y };
+}
+function drawTrack(c) {
+  const T = L.track, D = CONFIG.ai, racing = G.screen === 'racing';
+  c.save(); rr(c, T.x, T.y, T.w, T.h, 7); c.clip();
+  const pl = G.player;
+  if (pl && pl.flash > 0) {
+    const y0 = L.lanesTop + pl.lane * L.laneH;
+    c.fillStyle = `rgba(255,226,122,${0.3 * pl.flash})`; c.fillRect(T.x, y0, T.w, L.laneH - 3);
+  }
+  // rakip atış işaretleri: hazırlık (nabız) → sonuç (yeşil isabet / gri ıska)
+  for (const r of G.racers) {
+    if (r.player || r.ghost) continue;
+    const y = L.lanesTop + r.lane * L.laneH + L.laneH / 2 - 1, lx = T.x + 11;
+    if (racing && r.nextShot - G.raceT < D.telegraph && r.nextShot > G.raceT) {
+      const k = 1 - (r.nextShot - G.raceT) / D.telegraph;
+      c.strokeStyle = `rgba(255,255,255,${0.35 + 0.5 * k})`; c.lineWidth = 2;
+      c.beginPath(); c.arc(lx, y, 9 + 3 * Math.sin(G.t * 18), 0, TAU); c.stroke();
+    }
+    if (r.shotFx) {
+      const k = r.shotFx.t / 0.9, a = 1 - k;
+      if (r.shotFx.pts) { c.fillStyle = `rgba(80,230,120,${0.45 * a})`; c.fillRect(T.x, y - L.laneH / 2 + 1, T.w * 0.5, L.laneH - 3); }
+      else { c.font = '900 13px system-ui'; c.textAlign = 'center'; c.globalAlpha = a; outlinedText(c, '×', lx + 18, y + 4, '#d9d0c4', 3); c.globalAlpha = 1; }
+    }
+  }
+  const drawOrder = [...G.racers].sort((a, b) => a.lane - b.lane || (b.ghost ? 1 : 0) - (a.ghost ? 1 : 0));
+  for (const r of drawOrder) {
+    const p = horsePos(r);
+    if (r.ghost) {                                   // hayalet: yarı saydam, adıyla
+      c.save(); c.globalAlpha = 0.5; drawHorse(c, r, p.x, p.y - 4 * L.hs, L.hs); c.restore();
+      const nm = r.name.replace(' (hayalet)', '');
+      c.font = '800 10px system-ui'; const w = c.measureText(nm).width + 12;
+      c.fillStyle = 'rgba(169,184,255,0.85)'; rr(c, p.x - w / 2, p.y - 38 * L.hs - 6, w, 14, 7); c.fill();
+      c.fillStyle = '#14193a'; c.textAlign = 'center'; c.fillText(nm, p.x, p.y - 38 * L.hs + 4.5);
+      continue;
+    }
+    if (!G.paused && !G.lowFx && r.gallop > 0.3 && Math.random() < r.gallop * 0.5)
+      G.parts.push({ x: p.x - 14 * L.hs, y: p.y + 21 * L.hs, vx: rand(-40, -10), vy: rand(-20, -5), g: 30, life: 0.45, t: 0, color: 'rgba(214,190,140,0.6)', size: rand(1.5, 3), dust: true });
+    drawHorse(c, r, p.x, p.y, L.hs);
+  }
+  // oyuncunun sıra etiketi
+  if (pl && G.dispRank) {
+    const p = horsePos(pl), fx = G.rankFx;
+    const pop = fx && !G.reduced ? 1 + 0.35 * Math.max(0, 1 - fx.t / 0.4) : 1;
+    const tx = p.x + 24 * L.hs, ty = p.y - 30 * L.hs - 2;
+    c.save(); c.translate(tx, ty); c.scale(pop, pop);
+    const txt = `${G.dispRank}.`;
+    c.font = '900 12px system-ui'; const w = Math.max(24, c.measureText(txt).width + 14);
+    c.fillStyle = fx ? (fx.up ? '#2fd06a' : '#ff5a5a') : '#ffd23d';
+    rr(c, -w / 2, -9, w, 17, 8); c.fill();
+    c.beginPath(); c.moveTo(-4, 8); c.lineTo(0, 12); c.lineTo(4, 8); c.fill();
+    c.fillStyle = '#2a1606'; c.textAlign = 'center'; c.fillText(txt, 0, 4);
+    c.restore();
+  }
+  for (const pp of G.popups) {
+    if (pp.kind !== 'track') continue;
+    const p = horsePos(pp.r), k = pp.t / pp.life;
+    c.globalAlpha = 1 - k * k;
+    const sc = pp.big && !G.reduced ? 1 + 0.4 * Math.max(0, 1 - k * 5) : 1;
+    c.font = `900 ${Math.round((pp.big ? 19 : 13) * sc)}px system-ui`; c.textAlign = 'center';
+    outlinedText(c, pp.text, p.x + 46 * L.hs, p.y - 10 * L.hs - k * 14, pp.color, 3);
+    c.globalAlpha = 1;
+  }
+  // lider / bitişe kalan (güvenli 1 puan mı riskli 3 puan mı kararı için)
+  if (pl && ['racing', 'finishing', 'countdown'].includes(G.screen)) {
+    const { lead, rem, me } = leaderInfo(), hs = rem <= CONFIG.race.homeStretch && G.screen === 'racing';
+    const txt = lead === pl ? `ÖNDESİN · bitişe ${me}` : `LİDER ${lead.name} · bitişe ${rem}   ·   SEN ${me}`;
+    c.font = '800 11px system-ui'; const w = c.measureText(txt).width + 18;
+    const pulse = hs ? 0.6 + 0.4 * Math.sin(G.t * 10) : 1;
+    c.fillStyle = hs ? `rgba(200,20,40,${0.8 * pulse + 0.2})` : 'rgba(20,10,4,0.72)';
+    rr(c, T.x + 6, T.y + 5, Math.min(w, T.w - 60), 19, 9); c.fill();
+    c.fillStyle = '#fff'; c.textAlign = 'left'; c.fillText(txt, T.x + 15, T.y + 18.5, T.w - 78);
+  }
+  // sıra değişimi bandı
+  if (G.rankFx && G.screen === 'racing') {
+    const fx = G.rankFx, a = clamp(Math.min(fx.t / 0.15, (1.6 - fx.t) / 0.3), 0, 1);
+    const txt = fx.up ? `▲ ${fx.rank}. sıraya yükseldin` : `▼ ${fx.rank}. sıraya düştün`;
+    c.save(); c.globalAlpha = a; c.font = '900 14px system-ui'; c.textAlign = 'center';
+    const w = c.measureText(txt).width + 24, cx = T.x + T.w / 2, cy = L.lanesTop + 16;
+    c.fillStyle = fx.up ? 'rgba(20,110,50,0.92)' : 'rgba(140,25,25,0.92)'; rr(c, cx - w / 2, cy - 14, w, 26, 13); c.fill();
+    c.fillStyle = '#fff'; c.fillText(txt, cx, cy + 4); c.restore();
+  }
+  c.restore();
+  // lunapark ampulleri (çerçeve üstü) + neon
+  const n = Math.floor((T.w - 20) / 14), chase = Math.floor(G.t * 8);
+  const hs = G.screen === 'racing' && leaderInfo().rem <= CONFIG.race.homeStretch;
+  for (let i = 0; i <= n; i++) {
+    const x = T.x + 10 + i * ((T.w - 20) / n), on = (i + chase) % 3 === 0 || (hs && (i + chase * 2) % 2 === 0);
+    c.fillStyle = on ? (hs ? '#ff6b6b' : '#fff2b8') : 'rgba(120,80,40,0.9)';
+    c.beginPath(); c.arc(x, T.y - 1.5, on ? 2.4 : 1.8, 0, TAU); c.fill();
+  }
+}
+
+/* drawBall, drawArrow, drawMeter — önceki sürümle aynı */
+function drawBall(c, b) {
+  const R0 = CONFIG.board.ballR;
+  if (b.state === 'sinking') {
+    // deliğe düşme: merkeze kayar, ağzın altına iner, küçülür ve kararır
+    const h = b.cap, e = holeEllipse(h, 0), k = clamp(b.sinkT / 0.3, 0, 1);
+    const kk = easeOut(clamp(k / 0.35, 0, 1));
+    const p = proj(lerp(b.sx0, h.x, kk), lerp(b.sy0, h.y, kk));
+    const drop = clamp((k - 0.15) / 0.85, 0, 1);
+    const r = R0 * P.sx * p.s * (1 - 0.3 * drop);
+    const cy = p.y - r * 0.6 + r * 2.4 * drop * drop;
+    c.save(); c.beginPath(); c.rect(0, 0, VW, e.y); c.ellipse(e.x, e.y, e.rx, e.ry, 0, 0, TAU); c.clip();
+    const g = c.createRadialGradient(p.x - r * 0.35, cy - r * 0.4, r * 0.1, p.x, cy, r);
+    g.addColorStop(0, '#ff8a8a'); g.addColorStop(0.45, '#e01f2f'); g.addColorStop(1, '#7a0a14');
+    c.fillStyle = g; c.beginPath(); c.arc(p.x, cy, r, 0, TAU); c.fill();
+    c.fillStyle = `rgba(0,0,0,${0.15 + drop * 0.7})`; c.beginPath(); c.arc(p.x, cy, r, 0, TAU); c.fill();
+    c.restore(); return;
+  }
+  let scale = 1, sink = 0;
+  if (b.hole) sink = clamp(b.z / CONFIG.physics.holeCaptureDepth, 0, 1) * 0.7;
+  if (b.state === 'ready') { const k = clamp(b.spawnT / 0.2, 0, 1); scale *= 0.5 + 0.5 * (1 + 0.25 * Math.sin(k * Math.PI)); }
+  const p = proj(b.x, b.y), r = R0 * P.sx * p.s * scale;
+  if (sink < 0.2) { c.fillStyle = 'rgba(0,0,0,0.32)'; c.beginPath(); c.ellipse(p.x + r * 0.2, p.y + r * 0.1, r * 1.05, r * 0.42, 0, 0, TAU); c.fill(); }
+  const cy = p.y - r * (1 - sink);
+  const g = c.createRadialGradient(p.x - r * 0.35, cy - r * 0.4, r * 0.1, p.x, cy, r);
+  g.addColorStop(0, '#ff8a8a'); g.addColorStop(0.45, '#e01f2f'); g.addColorStop(1, '#7a0a14');
+  c.fillStyle = g; c.beginPath(); c.arc(p.x, cy, r, 0, TAU); c.fill();
+  const ang = b.roll / R0, oy = Math.sin(ang) * r * 0.75;
+  if (Math.cos(ang) > -0.2) {
+    c.save(); c.beginPath(); c.arc(p.x, cy, r, 0, TAU); c.clip();
+    c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = r * 0.16;
+    c.beginPath(); c.ellipse(p.x, cy + oy, r * 0.9, r * 0.22 * Math.abs(Math.cos(ang)) + 0.5, 0, 0, TAU); c.stroke(); c.restore();
+  }
+  c.fillStyle = 'rgba(255,255,255,0.75)'; c.beginPath(); c.arc(p.x - r * 0.35, cy - r * 0.38, r * 0.2, 0, TAU); c.fill();
+  if (sink > 0) { c.fillStyle = `rgba(0,0,0,${sink * 0.5})`; c.beginPath(); c.arc(p.x, cy, r, 0, TAU); c.fill(); }
+}
+function drawArrow(c, ox, oy, angDeg, power, col, alpha, dotted) {
+  const ang = angDeg * Math.PI / 180, len = 6 + 22 * power;
+  const tip = proj(ox + Math.sin(ang) * len, oy + Math.cos(ang) * len);
+  c.globalAlpha = alpha; c.fillStyle = col; c.strokeStyle = col;
+  if (dotted) {
+    for (let i = 1; i <= 5; i++) {
+      const t = i / 6, q = proj(ox + Math.sin(ang) * len * t, oy + Math.cos(ang) * len * t);
+      c.beginPath(); c.arc(q.x, q.y, 2.4, 0, TAU); c.fill();
+    }
+  } else {
+    const a = proj(ox, oy); c.lineWidth = 1.5; c.setLineDash([3, 3]); line(c, a.x, a.y, tip.x, tip.y); c.setLineDash([]);
+  }
+  const back = proj(ox + Math.sin(ang) * (len - 5), oy + Math.cos(ang) * (len - 5));
+  const dx = tip.x - back.x, dy = tip.y - back.y, dl = Math.hypot(dx, dy) || 1, nx = -dy / dl, ny = dx / dl;
+  c.beginPath(); c.moveTo(tip.x + dx / dl * 3, tip.y + dy / dl * 3); c.lineTo(back.x + nx * 7, back.y + ny * 7); c.lineTo(back.x - nx * 7, back.y - ny * 7); c.closePath();
+  if (dotted) c.fill(); else { c.lineWidth = 1.5; c.stroke(); }
+  c.globalAlpha = 1;
+  return tip;
+}
+function drawMeter(c, power, ghost) {
+  const mx = VW - 22, mTop = L.plat.y + L.plat.h * 0.3, mBot = L.plat.b - 22, mh = mBot - mTop;
+  c.fillStyle = 'rgba(0,0,0,0.55)'; rr(c, mx - 8, mTop, 16, mh, 8); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,0.25)'; c.lineWidth = 1;
+  for (let i = 1; i < 10; i++) { const y = mBot - mh * i / 10; line(c, mx - 8, y, mx - (i % 5 ? 4 : 1), y); }
+  if (power !== null) {
+    const col = `hsl(${Math.round(120 - 120 * power)},90%,55%)`;
+    c.fillStyle = col; rr(c, mx - 5, mBot - 3 - (mh - 6) * power, 10, (mh - 6) * power, 5); c.fill();
+  }
+  if (ghost !== null && ghost !== undefined) {
+    const y = mBot - 3 - (mh - 6) * ghost;
+    c.strokeStyle = '#fff'; c.lineWidth = 2; line(c, mx - 11, y, mx + 11, y);
+  }
+  c.fillStyle = '#e9d8bd'; c.font = '800 10px system-ui'; c.textAlign = 'center'; c.fillText('GÜÇ', mx, mTop - 20);
+  c.font = '900 15px system-ui';
+  outlinedText(c, power === null ? '–' : String(Math.round(power * 100)), mx, mTop - 5, '#fff', 3);
+}
+
+
+function tutorialHelp() {
+  const T = G.tut; if (!T || T.done || G.screen !== 'tutorial') return null;
+  if (T.step === 1) return { shot: CONFIG.tutorial.step1, holes: [CONFIG.tutorial.step1.hole], finger: true, marker: true };
+  const hint = T.stepTries >= CONFIG.tutorial.step2HintAfter;
+  return { shot: CONFIG.tutorial.step2, holes: HOLES.map((h, i) => h.pts === 2 ? i : -1).filter(i => i >= 0), finger: false, marker: hint };
+}
+function drawFinger(c, sw) {
+  // öğretici: doğrulanmış eğik atışın kaydırma hareketi
+  const T = 2.0, k = (G.t % T) / T;
+  let x = sw.sx, y = sw.sy, a = 1, press = 0, m = 0;
+  if (k < 0.15) { press = k / 0.15; a = press; }
+  else if (k < 0.72) { press = 1; m = easeOut((k - 0.15) / 0.57); }
+  else { press = 1 - (k - 0.72) / 0.1; m = 1; a = clamp(1 - (k - 0.72) / 0.28, 0, 1); }
+  x = lerp(sw.sx, sw.ex, m); y = lerp(sw.sy, sw.ey, m);
+  if (k > 0.15) {
+    c.globalAlpha = 0.55 * a; c.strokeStyle = '#ffd23d'; c.lineWidth = 4; c.setLineDash([2, 6]); c.lineCap = 'round';
+    line(c, sw.sx, sw.sy, x, y); c.setLineDash([]);
+  }
+  c.globalAlpha = a;
+  c.fillStyle = `rgba(255,255,255,${0.25 + 0.35 * press})`; c.beginPath(); c.arc(x, y, 14 + 4 * press, 0, TAU); c.fill();
+  c.fillStyle = '#fff3d6'; c.strokeStyle = 'rgba(0,0,0,0.45)'; c.lineWidth = 1.5;
+  rr(c, x - 7, y - 4, 14, 34, 7); c.fill(); c.stroke();
+  rr(c, x - 9, y + 18, 18, 22, 7); c.fill(); c.stroke();
+  c.globalAlpha = 1;
+  if (k >= 0.66 && k < 0.86) { c.font = '900 15px system-ui'; c.textAlign = 'center'; outlinedText(c, 'bırak!', x + 36, y + 6, '#ffd23d'); }
+}
+function drawPlat(c) {
+  for (const h of HOLES) {
+    if (h.flash <= 0) continue;
+    const o = holeEllipse(h, 2.6 + (1 - h.flash) * 5);
+    c.save(); c.globalAlpha = h.flash; glow(c, h.color, 18);
+    c.strokeStyle = h.color; c.lineWidth = 3; c.beginPath(); c.ellipse(o.x, o.y, o.rx, o.ry, 0, 0, TAU); c.stroke(); c.restore();
+  }
+  const a = proj(-3, -6), b2 = proj(CONFIG.board.W + 3, -6), pulse = 0.6 + 0.4 * Math.sin(G.t * 4.2);
+  c.save(); glow(c, '#ff2d7a', 10); c.strokeStyle = `rgba(255,70,140,${0.55 * pulse})`; c.lineWidth = 1.6;
+  line(c, a.x, a.y, b2.x, b2.y); c.restore();
+
+  const b = G.ball, ready = canAim(), help = tutorialHelp();
+  // öğretici hedef delik(ler)i
+  if (help) for (const i of help.holes) {
+    const o = holeEllipse(HOLES[i], 3 + 2 * Math.sin(G.t * 5));
+    c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.setLineDash([4, 4]);
+    c.beginPath(); c.ellipse(o.x, o.y, o.rx, o.ry, 0, 0, TAU); c.stroke(); c.setLineDash([]);
+  }
+  // son atışın ilgili deliği (nişan alırken)
+  if ((G.aim || G.kAim) && G.lastShot && G.lastShot.hole >= 0 && !help) {
+    const o = holeEllipse(HOLES[G.lastShot.hole], 3.2);
+    c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 1.5; c.setLineDash([2, 3]);
+    c.beginPath(); c.ellipse(o.x, o.y, o.rx, o.ry, 0, 0, TAU); c.stroke(); c.setLineDash([]);
+  }
+  if (b && b.state === 'ready' && ready && !G.aim && !G.kAim) {
+    const p = proj(b.x, b.y), r = CONFIG.board.ballR * P.sx * p.s, k = (G.t * 1.4) % 1;
+    c.strokeStyle = `rgba(255,210,61,${0.9 * (1 - k)})`; c.lineWidth = 2.5;
+    c.beginPath(); c.ellipse(p.x, p.y - r, r * (1.5 + k * 1.6), r * (1.5 + k * 1.6) * 0.75, 0, 0, TAU); c.stroke();
+  }
+  if (b) drawBall(c, b);
+
+  const showMeter = G.screen === 'racing' || G.screen === 'tutorial';
+  const marker = help && help.marker ? help.shot.power : null;
+  const A = G.aim ? aimParams(G.aim) : (G.kAim ? { valid: true, angle: G.kAim.angle, power: G.kAim.power } : null);
+  G._aimLabel = null;
+  if (A && b && b.state === 'ready') {
+    const col = `hsl(${Math.round(120 - 120 * A.power)},90%,55%)`;
+    if (help && help.marker) drawArrow(c, b.x, b.y + 2, help.shot.angle, help.shot.power, 'rgba(255,255,255,0.9)', 0.6, false);
+    else if (G.lastShot) drawArrow(c, b.x, b.y + 2, G.lastShot.angle, G.lastShot.power, 'rgba(255,255,255,0.8)', 0.45, false);
+    const tip = drawArrow(c, b.x, b.y + 2, A.angle, A.power, col, A.valid ? 1 : 0.35, true);
+    G._aimLabel = { x: tip.x, y: tip.y - 12, v: Math.round(A.power * 100) };
+    drawMeter(c, A.power, marker !== null ? marker : (G.lastShot ? G.lastShot.power : null));
+  } else if (showMeter) {
+    drawMeter(c, null, marker !== null ? marker : (G.lastShot ? G.lastShot.power : null));
+    if (help && help.marker && b && b.state === 'ready') drawArrow(c, b.x, b.y + 2, help.shot.angle, help.shot.power, 'rgba(255,255,255,0.9)', 0.5, false);
+  }
+  // önceki atış bilgisi (küçük, okunur)
+  if (showMeter && G.lastShot) {
+    const ls = G.lastShot, ang = Math.round(ls.angle), res = ls.result === 'miss' ? 'ıska' : (ls.result || '…');
+    const txt = `Son: ${ang === 0 ? '0°' : (ang < 0 ? '←' + (-ang) + '°' : ang + '°→')} · güç ${Math.round(ls.power * 100)} · ${res}`;
+    c.font = '700 11px system-ui'; c.textAlign = 'left';
+    outlinedText(c, txt, 14, L.plat.y + 16, 'rgba(255,246,227,0.9)', 3);
+  }
+  if (help && help.finger && b && b.state === 'ready' && !G.aim && !G.paused) drawFinger(c, swipeFor(help.shot.angle, help.shot.power));
+
+  // durum satırı (geri dönüş oluğunda)
+  if (showMeter) {
+    const t0 = proj(0, -14), p00 = proj(0, 0), cy = (t0.y + p00.y) / 2;
+    let txt, col;
+    if (ready) { txt = (G.aim || G.kAim) ? (G.kAim ? 'Boşluk: at · ←→ yön · ↑↓ güç' : 'Bırakınca fırlar') : 'TOP HAZIR · yukarı kaydır'; col = '#ffd23d'; }
+    else if (b && b.state === 'rolling') { txt = 'Top yolda…'; col = G.statusFlash > 0 ? '#ff9d9d' : 'rgba(255,255,255,0.6)'; }
+    else { txt = 'Yeni top geliyor…'; col = 'rgba(255,255,255,0.6)'; }
+    c.font = '800 12px system-ui'; c.textAlign = 'center'; outlinedText(c, txt, P.cx, cy + 4, col, 3);
+  }
+  // ıska geri bildirimi: başlık = doğrulanmış düzeltme, alt satır = gözlem
+  if (G.feedback) {
+    const f = G.feedback, k = f.age / f.life, al = clamp(Math.min(f.age / 0.12, (f.life - f.age) / 0.3), 0, 1) * ((G.aim || G.kAim) ? 0.25 : 1);
+    const p = proj(50, 40), sc = G.reduced ? 1 : 1 + 0.25 * Math.max(0, 1 - f.age / 0.15);
+    c.save(); c.globalAlpha = al; c.translate(p.x, p.y - k * 8); c.scale(sc, sc);
+    c.font = '900 20px system-ui'; const w1 = c.measureText(f.title).width; c.font = '700 13px system-ui'; const w2 = c.measureText(f.sub).width;
+    const w = Math.min(VW - 30, Math.max(w1, w2) + 28);
+    const col = f.kind === 'dir' ? '#7fc8ff' : f.kind === 'short' ? '#ffd23d' : f.kind === 'strong' ? '#ff7a7a' : '#d9d0c4';
+    c.fillStyle = 'rgba(25,12,4,0.9)'; rr(c, -w / 2, -26, w, 50, 12); c.fill();
+    c.strokeStyle = col; c.lineWidth = 2; c.stroke();
+    c.textAlign = 'center'; c.font = '900 20px system-ui'; c.fillStyle = col; c.fillText(f.title, 0, -3, w - 16);
+    c.font = '700 13px system-ui'; c.fillStyle = '#f3dcb8'; c.fillText(f.sub, 0, 15, w - 16);
+    c.restore();
+  }
+  for (const pp of G.popups) {
+    if (pp.kind !== 'plat') continue;
+    const k = pp.t / pp.life; c.globalAlpha = 1 - k * k * k;
+    const pop = G.reduced ? 1 : (k < 0.18 ? lerp(0.4, 1.25, k / 0.18) : lerp(1.25, 1, clamp((k - 0.18) / 0.2, 0, 1)));
+    c.save(); c.translate(pp.x, pp.y - k * 26); c.scale(pop, pop);
+    c.font = `900 ${Math.round(22 * pp.scale)}px system-ui`; c.textAlign = 'center';
+    outlinedText(c, pp.text, 0, 0, pp.color, 4); c.restore();
+    c.globalAlpha = 1;
+  }
+}
+function drawAimLabel(c) {
+  if (!G._aimLabel) return;
+  const l = G._aimLabel; c.font = '900 14px system-ui'; c.textAlign = 'center'; outlinedText(c, String(l.v), l.x, l.y, '#fff', 3.5);
+}
+function drawComets(c) {
+  for (const cm of G.comets) {
+    for (let i = 0; i < cm.trail.length; i++) {
+      const [x, y] = cm.trail[i], a = (i + 1) / cm.trail.length;
+      c.fillStyle = `rgba(255,226,122,${a * 0.6})`; c.beginPath(); c.arc(x, y, 1.5 + a * 4, 0, TAU); c.fill();
+    }
+    c.save(); glow(c, cm.color, 16); c.fillStyle = '#fff';
+    c.beginPath(); c.arc(cm.x, cm.y, 5.5, 0, TAU); c.fill(); c.restore();
+    c.font = '900 12px system-ui'; c.textAlign = 'center'; outlinedText(c, '+' + cm.pts, cm.x, cm.y - 9, '#ffd23d', 3);
+  }
+}
+function fmtTime(t) { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`; }
+function drawHud(c) {
+  const y = L.hud.y, h = L.hud.h;
+  const g = c.createLinearGradient(0, 0, 0, y + h); g.addColorStop(0, '#1a0e06'); g.addColorStop(1, '#2c180a');
+  c.fillStyle = g; c.fillRect(0, 0, VW, y + h);
+  const cy = y + h / 2 + 1, tut = G.screen === 'tutorial';
+  const inRace = G.screen !== 'menu' && !tut;
+  const rank = G.dispRank, fx = G.rankFx, pop = fx && !G.reduced ? 1 + 0.25 * Math.max(0, 1 - fx.t / 0.35) : 1;
+  c.save(); c.translate(48, cy); c.scale(pop, pop);
+  c.fillStyle = fx ? (fx.up ? '#2fd06a' : '#ff6060') : '#ffd23d'; rr(c, -38, -15, 76, 30, 9); c.fill();
+  c.fillStyle = '#2a1606'; c.textAlign = 'left'; c.font = '800 9px system-ui'; c.fillText('SIRA', -30, 3.5);
+  c.font = '900 19px system-ui'; c.fillText(inRace && rank ? `${rank}/${G.racers.length}` : '–', -7, 7);
+  c.restore();
+  c.textAlign = 'left';
+  c.fillStyle = '#e9d8bd'; c.font = '800 9px system-ui'; c.fillText(tut ? 'ADIM' : 'PUAN', 96, cy - 3);
+  c.fillStyle = '#fff'; c.font = '900 16px system-ui';
+  c.fillText(tut && G.tut ? `${G.tut.step}/2` : `${G.player ? G.player.points : 0}/${F_PTS()}`, 96, cy + 13);
+  const right = VW - (G.screen === 'menu' || G.screen === 'results' ? 60 : 112);
+  const tx = (158 + right) / 2;
+  c.textAlign = 'center'; c.fillStyle = '#ff86c6'; c.font = '900 17px ui-monospace,Menlo,monospace';
+  c.save(); glow(c, '#ff4fa3', 8);
+  c.fillText(tut ? 'PRATİK' : fmtTime(G.raceT), tx, cy + 6); c.restore();
+}
+function drawOverlays(c) {
+  const T = L.track, cx = T.x + T.w / 2, cy = L.lanesTop + 3 * L.laneH;
+  if (G.screen === 'countdown') {
+    const n = Math.ceil(G.cd), k = 1 - (G.cd - Math.floor(G.cd));
+    c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(T.x, T.y, T.w, T.h);
+    c.save(); c.translate(cx, cy); const s = G.reduced ? 1 : 1.4 - 0.4 * k; c.scale(s, s);
+    c.fillStyle = '#ffd23d'; c.font = '900 64px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    glow(c, 'rgba(255,210,61,0.8)', 20); c.fillText(String(n), 0, 0); c.restore();
+  }
+  if (G.goFlash > 0) {
+    c.save(); c.globalAlpha = clamp(G.goFlash, 0, 1); c.translate(cx, cy); const s = G.reduced ? 1 : 1 + (1 - G.goFlash) * 0.4; c.scale(s, s);
+    c.fillStyle = '#fff'; c.font = '900 44px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    glow(c, '#ff4fa3', 20); c.fillText('BAŞLA!', 0, 0); c.restore();
+  }
+  // kazanan ilanı yalnız at çizgiyi geçince
+  if ((G.screen === 'finishing' || G.screen === 'results') && G.winner && G.crossT) {
+    const txt = G.winner.player ? 'KAZANDIN!' : `${G.winner.name} kazandı`;
+    c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 26px system-ui';
+    const w = c.measureText(txt).width + 30;
+    c.fillStyle = 'rgba(0,0,0,0.6)'; rr(c, cx - w / 2, T.y + 26, w, 40, 12); c.fill();
+    c.fillStyle = G.winner.player ? '#ffd23d' : '#fff'; glow(c, '#ff4fa3', 12);
+    c.fillText(txt, cx, T.y + 47); c.restore();
+  }
+  if (G.toast) {
+    const a = clamp(Math.min(G.toast.t / 0.2, (3 - G.toast.t) / 0.4), 0, 1);
+    c.save(); c.globalAlpha = a; c.font = '700 12px system-ui'; c.textAlign = 'center';
+    const w = c.measureText(G.toast.text).width + 20, y = L.plat.y + 30;
+    c.fillStyle = 'rgba(0,0,0,0.75)'; rr(c, VW / 2 - w / 2, y - 13, w, 22, 11); c.fill();
+    c.fillStyle = '#fff'; c.fillText(G.toast.text, VW / 2, y + 2); c.restore();
+  }
+}
+function drawParts(c) {
+  for (const p of G.parts) {
+    const k = p.t / p.life; c.globalAlpha = p.dust ? 1 - k : 1 - k * k; c.fillStyle = p.color;
+    if (p.conf) { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2); c.restore(); }
+    else { c.beginPath(); c.arc(p.x, p.y, p.size * (p.dust ? 1 + k : 1), 0, TAU); c.fill(); }
+  }
+  c.globalAlpha = 1;
+}
+function render() {
+  const c = ctx; c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  c.drawImage(staticCv, 0, 0, VW, VH);
+  drawTrack(c); drawPlat(c); drawAimLabel(c); drawParts(c); drawComets(c); drawHud(c); drawOverlays(c);
+}
+
+/* =====================================================================
+   EKRANLAR, DURAKLATMA, ERİŞİLEBİLİRLİK
+   ===================================================================== */
+function $(id) { return document.getElementById(id); }
+let liveTimer = 0;
+function announce(text) {            // ekran okuyucu için durum metni (aria-live)
+  const el = $('live'); if (!el) return;
+  clearTimeout(liveTimer); el.textContent = ''; liveTimer = setTimeout(() => { el.textContent = text; }, 30);
+}
+function syncUi() {
+  const active = ['tutorial', 'countdown', 'racing'].includes(G.screen);
+  $('pauseBtn').style.display = active ? 'grid' : 'none';
+  $('tut').classList.toggle('show', G.screen === 'tutorial' && !G.paused);
+  cv.setAttribute('aria-label', G.screen === 'racing' ? `Yarış: ${G.player.points}/${F_PTS()} puan, ${G.dispRank || G.racers.length}. sıra` : 'Oyun alanı');
+}
+function isActive() { return ['tutorial', 'countdown', 'racing'].includes(G.screen); }
+function pauseGame(reason) {
+  if (G.paused || !isActive()) return;
+  G.paused = true; G.pauseReason = typeof reason === 'string' ? reason : ''; cancelAim(); G.kAim = null; SFX.setRoll(0);
+  $('pSub').textContent = (G.pauseReason === 'stall' ? 'Uzun bir kesinti oldu. ' : G.pauseReason === 'rotate' ? 'Ekran yönü değişti. ' : '') +
+    (G.screen === 'tutorial' ? 'Öğretici' : `Süre ${fmtTime(G.raceT)} · ${G.dispRank || G.racers.length}. sıradasın · ${G.player.points}/${F_PTS()} puan`);
+  $('restartBtn').textContent = G.screen === 'tutorial' ? 'Öğreticiyi atla, yarışa başla' : 'Yeniden başlat';
+  $('pause').classList.add('show'); syncUi();
+  setTimeout(() => { try { $('resumeBtn').focus({ preventScroll: true }); } catch (e) {} }, 30);
+  announce('Oyun duraklatıldı.');
+}
+function resumeGame() {
+  if (!G.paused) return;
+  if (rotBlocked()) return;                      // yatayken devam ettirme
+  SFX.unlock();                                  // Safari: kullanıcı etkileşiminde sesi yeniden başlat
+  G.paused = false; $('pause').classList.remove('show'); resetClock(); syncUi();
+  announce('Devam.');
+}
+function toMenu() {
+  hideOverlays(); G.mode = 'normal'; G.ghostData = null; G.diff = G.menuDiff;
+  prepRace(); G.screen = 'menu'; G.tut = null; $('menu').classList.add('show'); syncUi();
+}
+/* Aynı mod ve aynı yarışla yeniden başlat (hayalet/günlük yarışta aynı tohum) */
+function replayRace() { if (G.mode === 'ghost' || G.mode === 'daily') startRace(G.seed); else startRace(); }
+function startDaily() { const d = dailySeed(); G.mode = 'daily'; G.ghostData = null; G.diff = 'normal'; G.dailyLabel = d.label; startRace(d.seed); }
+function startGhostFromCode(code) {
+  const dec = decodeGhost(code); if (!dec.ok) return dec.err;
+  const ev = buildGhostEvents(dec.data); if (!ev.ok) return ev.err;
+  G.mode = 'ghost'; G.ghostData = { ...dec.data, events: ev.events }; G.diff = dec.data.diff;
+  startRace(dec.data.seed); return null;
+}
+function openGhostMenu() {
+  hideOverlays(); $('gErr').textContent = ''; $('gName').value = store.get('rab_name') || '';
+  let best = null; try { best = JSON.parse(store.get('rab_best_' + G.menuDiff) || 'null'); } catch (e) {}
+  $('gBest').hidden = !best; $('gBest').dataset.code = best ? best.code : '';
+  $('gBest').textContent = `Kendi rekorunla yarış (${({ easy: 'Kolay', normal: 'Normal', hard: 'Zor' })[G.menuDiff]})`;
+  $('ghost').classList.add('show');
+}
+/* Sonuç ekranı: o yarışın verisine dayalı tek somut öneri */
+function raceTip(place) {
+  const s = G.stats, misses = s.miss, F = F_PTS(), dur = Math.max(1, G.finishT);
+  if (s.shots === 0) return 'Hiç atış yapmadın. Top hazır olunca yukarı kaydır; her atış atını ilerletme şansı.';
+  if (s.shots < 4) return `Bu yarışta yalnızca ${s.shots} atış yaptın. Top hazır olduğunda hemen at; her atış atını ilerletme şansı.`;
+  const cats = [['short', 'kısa kaldı', 'Gücü bir tık artır; güç çubuğundaki beyaz çizgi son atışını gösterir.'],
+                ['strong', 'fazla güçlüydü', 'Gücü biraz azalt; top tepe noktasında yavaşlar ve deliğe orada düşer.'],
+                ['dir', 'yön hatasıydı', 'Gücü sabit tutup yalnız açıyı küçük adımlarla değiştir.']];
+  const top = cats.map(c => [c, s.fb[c[0]]]).sort((a, b) => b[1] - a[1])[0];
+  if (misses >= 3 && top[1] / misses >= 0.45) return `Iskalarının ${top[1]}/${misses} tanesi ${top[0][1]}. ${top[0][2]}`;
+  const myPps = G.player.points / dur, winPps = G.winner.points / dur;
+  const avgAim = s.shots ? s.aimTime / s.shots : 0;
+  if (place > 1 && s.hits && s.by[1] / s.hits >= 0.6)
+    return `İsabetlerinin çoğu 1 puan. Kazanan saniyede ${winPps.toFixed(2)} puan topladı, sen ${myPps.toFixed(2)}. Kenardaki mavi 2 puanlık delikleri dene.`;
+  if (place > 1 && avgAim > 2.2) return `Atış başına ortalama ${avgAim.toFixed(1)} sn düşündün. Top hazır olunca daha hızlı at; süre rakiplerin lehine işliyor.`;
+  if (place > 1) return `İsabet oranın %${Math.round(s.hits / s.shots * 100)}. Aynı deliğe art arda atarak açı ve gücü sabitle; tutarlılık hızdan önce gelir.`;
+  return G.diff === 'hard' ? `Zor seviyeyi kazandın! ${s.by[3]} tane 3 puanlık isabet yaptın; şimdi daha kısa sürede bitirmeyi dene.`
+    : `Kazandın! Sıradaki adım: ${G.diff === 'easy' ? 'Normal' : 'Zor'} seviyeyi dene.`;
+}
+function showResults() {
+  G.screen = 'results'; G.resultShown = true; syncUi();
+  const order = G.order || rankRacers(), place = order.indexOf(G.player) + 1, F = F_PTS();
+  $('rPlace').textContent = place === 1 ? '🏆 1.' : `${place}.`;
+  $('rSub').textContent = place === 1 ? `Kazandın! Bitiş süresi ${fmtTime(G.finishT)}` :
+    `${G.winner.name} ${fmtTime(G.finishT)} ile kazandı. Bitişe ${F - G.player.points} puanın kalmıştı.`;
+  $('rOrd').innerHTML = order.map((r, i) =>
+    `<li class="${r.player ? 'me' : ''}"><span class="n">${i + 1}</span><span class="sw" style="background:${r.silk}"></span><span>${r.player ? 'Sen' : r.name}</span>` +
+    `<span class="p">${r.points} puan<small>${i === 0 ? fmtTime(G.finishT) : (F - r.points) + ' puan geride'}</small></span></li>`).join('');
+  const s = G.stats, acc = s.shots ? Math.round(s.hits / s.shots * 100) : 0;
+  $('rStats').innerHTML = `<div><b>${fmtTime(G.finishT)}</b><span>Yarış süresi</span></div><div><b>${s.shots}</b><span>Atış</span></div>` +
+    `<div><b>%${acc}</b><span>İsabet</span></div><div><b>${s.by[3]}·${s.by[2]}·${s.by[1]}</b><span>3·2·1 puan</span></div>`;
+  $('rTip').textContent = raceTip(place);
+  // hayalet karşılaştırması
+  const gr = G.ghostRacer, cmp = $('rGhost');
+  if (gr) {
+    const gp = order.indexOf(gr) + 1, nm = G.ghostData.name;
+    cmp.textContent = place < gp ? `${nm} hayaletini geçtin: sen ${place}., o ${gp}. (${G.player.points}–${gr.points} puan).`
+      : `${nm} hayaleti önde bitirdi: o ${gp}., sen ${place}. (${gr.points}–${G.player.points} puan). Tekrar dene!`;
+    cmp.hidden = false;
+  } else cmp.hidden = true;
+  // bu yarışın hayalet kodu + kişisel rekor
+  const sh = G.rec ? G.rec.shots : [];
+  if (sh.length && G.finishT < 650) {
+    G.lastCode = encodeGhost({ seed: G.seed, diff: G.diff, end: G.finishT, pts: G.player.points, place, name: store.get('rab_name') || '', shots: sh });
+    $('rCode').value = G.lastCode; $('rShare').hidden = false; $('copyBtn').textContent = 'Kodu kopyala';
+    const score = place === 1 ? 1000 - G.finishT : G.player.points, key = 'rab_best_' + G.diff;
+    let best = null; try { best = JSON.parse(store.get(key) || 'null'); } catch (e) {}
+    if (!best || score > best.score) { store.set(key, JSON.stringify({ code: G.lastCode, score })); $('rShareLbl').textContent = 'Yeni rekorun! Hayalet kodunu arkadaşına gönder, seni yenmeye çalışsın'; }
+    else $('rShareLbl').textContent = 'Bu yarışın hayalet kodu: arkadaşına gönder, seni yenmeye çalışsın';
+  } else $('rShare').hidden = true;
+  if (G.mode === 'daily') $('rSub').textContent = `Günlük yarış ${G.dailyLabel} · ` + $('rSub').textContent;
+  try { const H = window.RAB_HOST; if (H && H.onRaceComplete) H.onRaceComplete({ place, time: G.finishT, diff: G.diff }); } catch (e) {}
+  $('result').classList.add('show');
+  setTimeout(() => { try { $('againBtn').focus({ preventScroll: true }); } catch (e) {} }, 30);
+  announce(`${place}. oldun. ${$('rTip').textContent}`);
+}
+function setDiff(d) {
+  G.diff = d; G.menuDiff = d;
+  document.querySelectorAll('#diff button').forEach(b => { b.classList.toggle('on', b.dataset.d === d); b.setAttribute('aria-pressed', b.dataset.d === d); });
+  $('dnote').textContent = CONFIG.ai[d].note;
+  store.set('rab_diff', d);
+}
+function setQuality(q, auto) {
+  G.quality = q;
+  document.querySelectorAll('#qual button').forEach(b => { b.classList.toggle('on', b.dataset.q === q); b.setAttribute('aria-pressed', b.dataset.q === q); });
+  if (!auto) { store.set('rab_quality', q); G.qualityLocked = true; }
+  layout();
+}
+document.querySelectorAll('#diff button').forEach(btn => btn.addEventListener('click', () => { SFX.unlock(); setDiff(btn.dataset.d); }));
+document.querySelectorAll('#qual button').forEach(btn => btn.addEventListener('click', () => setQuality(btn.dataset.q)));
+$('startBtn').addEventListener('click', () => { store.get(CONFIG.tutorial.storageKey) ? startRace() : startTutorial(); });
+$('tutBtn').addEventListener('click', startTutorial);
+$('dailyBtn').addEventListener('click', () => { SFX.unlock(); startDaily(); });
+$('ghostBtn').addEventListener('click', openGhostMenu);
+$('gBack').addEventListener('click', () => { hideOverlays(); $('menu').classList.add('show'); });
+$('gName').addEventListener('input', () => store.set('rab_name', $('gName').value.replace(/[\u0000-\u001f<>]/g, '').slice(0, 12)));
+$('gStart').addEventListener('click', () => { SFX.unlock(); const err = startGhostFromCode($('gCode').value); $('gErr').textContent = err || ''; });
+$('gBest').addEventListener('click', () => { SFX.unlock(); const err = startGhostFromCode($('gBest').dataset.code); $('gErr').textContent = err || ''; });
+$('copyBtn').addEventListener('click', () => {
+  const ta = $('rCode'), done = t => { $('copyBtn').textContent = t; };
+  const fallback = () => { ta.focus(); ta.select(); try { document.execCommand('copy') ? done('Kopyalandı ✓') : done('Kod seçildi, kopyalayın'); } catch (e) { done('Kod seçildi, kopyalayın'); } };
+  try { navigator.clipboard.writeText(ta.value).then(() => done('Kopyalandı ✓'), fallback); } catch (e) { fallback(); }
+});
+$('tutSkip').addEventListener('click', finishTutorial);
+$('againBtn').addEventListener('click', () => hostTransition('again', replayRace));
+$('menuBtn').addEventListener('click', () => hostTransition('menu', toMenu));
+$('pauseBtn').addEventListener('click', () => { SFX.unlock(); pauseGame(); });
+$('resumeBtn').addEventListener('click', resumeGame);
+$('restartBtn').addEventListener('click', () => { SFX.unlock(); if (G.screen === 'tutorial') finishTutorial(); else replayRace(); });
+$('pMenuBtn').addEventListener('click', toMenu);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame('hidden'); else resetClock(); });
+window.addEventListener('pagehide', () => pauseGame('hidden'));
+const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="m16 9 6 6M22 9l-6 6"/></svg>';
+function syncSnd() { $('snd').innerHTML = SFX.muted ? ICON_OFF : ICON_ON; $('snd').setAttribute('aria-pressed', SFX.muted); $('snd').setAttribute('aria-label', SFX.muted ? 'Sesi aç' : 'Sesi kapat'); }
+$('snd').addEventListener('click', () => { SFX.unlock(); SFX.toggle(); syncSnd(); });
+syncSnd();
+setDiff(['easy', 'normal', 'hard'].includes(store.get('rab_diff')) ? store.get('rab_diff') : 'easy');
+document.querySelectorAll('#qual button').forEach(b => b.classList.toggle('on', b.dataset.q === G.quality));
+
+/* =====================================================================
+   DÖNGÜ — çizim ve oyun mantığı ayrı.
+   Mantık sabit 1/120 s adımlarla ilerler; düşük FPS'te geçen süre telafi edilir (en çok maxCatchUp).
+   Daha uzun kesintide telafi yapılmaz, aktif oyun kontrollü duraklatılır.
+   ===================================================================== */
+const LOGIC_DT = 1 / CONFIG.timing.logicHz;
+let lastTs = performance.now(), logicAcc = 0, perfAcc = 0, perfFrames = 0;
+function resetClock() { lastTs = performance.now(); logicAcc = 0; perfAcc = 0; perfFrames = 0; }
+function frame(ts) {
+  let real = (ts - lastTs) / 1000; lastTs = ts;
+  if (!(real >= 0)) real = 0;
+  if (real > CONFIG.timing.maxCatchUp) { if (isActive()) pauseGame('stall'); logicAcc = 0; real = 0; }
+  if (!G.paused && rotBlocked() && isActive()) pauseGame('rotate');
+  if (!G.paused) {
+    logicAcc += real;
+    let n = 0; const maxSteps = Math.ceil(CONFIG.timing.maxCatchUp / LOGIC_DT) + 1;
+    while (logicAcc >= LOGIC_DT && n < maxSteps) { update(LOGIC_DT); logicAcc -= LOGIC_DT; n++; }
+    // performans izleme: yüksek kalitede yarış sırasında FPS düşükse kaliteyi bir kez düşür
+    if (G.screen === 'racing' && G.quality === 'high' && !G.qualityLocked && real > 0) {
+      perfAcc += real; perfFrames++;
+      if (perfAcc >= CONFIG.perf.autoWindow) {
+        if (perfFrames / perfAcc < CONFIG.perf.autoLowFps) { setQuality('low', true); G.toast = { text: 'Akıcılık için grafik kalitesi düşürüldü (menüden değiştirilebilir)', t: 0 }; }
+        perfAcc = 0; perfFrames = 0;
+      }
+    }
+  } else logicAcc = 0;
+  render(); requestAnimationFrame(frame);
+}
+function onResize() { cancelAim(); G.kAim = null; layout(); if (rotBlocked()) pauseGame('rotate'); }
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', () => setTimeout(onResize, 150));
+if (window.matchMedia) {
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  const onMq = () => { G.reduced = mq.matches; };
+  mq.addEventListener ? mq.addEventListener('change', onMq) : mq.addListener && mq.addListener(onMq);
+}
+prepRace(); layout(); requestAnimationFrame(frame);
+
+/* =====================================================================
+   YEREL KABUK KÖPRÜSÜ (Android/Capacitor). Tarayıcıda RAB_HOST yoktur; oyun aynen çalışır.
+   Kabuk: window.RAB_HOST = { beforeTransition(kind) → Promise, onRaceComplete(info) }
+   ===================================================================== */
+let transitionBusy = false;
+function hostTransition(kind, go) {
+  if (transitionBusy) return;                               // çift dokunma aynı geçişi iki kez başlatamaz
+  const H = window.RAB_HOST;
+  if (!H || typeof H.beforeTransition !== 'function') { go(); return; }
+  transitionBusy = true;
+  for (const id of ['againBtn', 'menuBtn']) $(id).disabled = true;
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true; transitionBusy = false;
+    for (const id of ['againBtn', 'menuBtn']) $(id).disabled = false;
+    resetClock(); go();
+  };
+  setTimeout(finish, 60000);                                // güvenlik: kabuk hiç yanıt vermezse oyun kilitlenmez
+  Promise.resolve().then(() => H.beforeTransition(kind)).catch(() => {}).then(finish);
+}
+window.RAB_GAME = {
+  get screen() { return G.screen; },
+  get paused() { return G.paused; },
+  isActive,
+  pause(reason) { pauseGame(reason || 'hidden'); },
+  resetClock,
+  suspendAudio() { SFX.suspend(); },
+  /* Android geri tuşu: işlendi ise true; false → kabuk uygulamayı arka plana alır */
+  handleBack() {
+    if (isActive()) { if (!G.paused) pauseGame('back'); return true; }
+    if (G.screen === 'finishing') return true;
+    if (G.screen === 'results') { if (!transitionBusy) toMenu(); return true; }
+    return false;
+  },
+  setPrivacyOption(visible, handler) {
+    const b = $('privBtn'); b.hidden = !visible; b.onclick = visible ? handler : null;
+  }
+};
+
+// Test/ayar için açık arayüz
+window.__rab = { G, CONFIG, HOLES, encodeGhost, decodeGhost, buildGhostEvents, startGhostFromCode, startDaily, dailySeed, cfgFingerprint, simulateShot, tryLaunch, startRace, startTutorial, aimParams, swipeFor, proj, missFeedback, suggestFix,
+  pauseGame, resumeGame, update, rankRacers, SFX, mulberry32, L: () => L, P: () => P, LOGIC_DT };
+})();
+</script>
+</body>
+</html>

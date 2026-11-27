@@ -1,0 +1,16 @@
+{
+  "appId": "com.example.rollaballhorseracing",
+  "appName": "Roll a Ball Horse Racing",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "_açıklama": "Reklam kimlikleri ve reklam sıklığı. Test modunda Google'ın resmî test kimlikleri kullanılır. Gerçek kimlikleri yalnızca 'production' bölümüne yazın.",
+  "app": {
+    "_açıklama": "Gizlilik politikası URL'si (https). Play, uygulama içinden erişim ister; üretim derlemesi bu alan boşsa durur.",
+    "privacyPolicyUrl": ""
+  },
+  "test": {
+    "appId": "ca-app-pub-3940256099942544~3347511713",
+    "interstitialId": "ca-app-pub-3940256099942544/1033173712",
+    "testDeviceIds": [],
+    "consentDebugGeography": "NONE"
+  },
+  "production": {
+    "appId": "",
+    "interstitialId": ""
+  },
+  "audience": {
+    "_açıklama": "Yayın öncesi SİZİN vermeniz gereken karar. Play Console'daki 'Hedef kitle ve içerik' beyanıyla aynı olmalı.",
+    "decided": false,
+    "includesChildrenUnder13": null,
+    "maxAdContentRating": "General"
+  },
+  "policy": {
+    "_açıklama": "Ürün ayarları (Google kuralı değildir). Reklam yalnız sonuç ekranından 'Tekrar yarış' veya 'Ana menü' geçişinde gösterilir.",
+    "racesBetweenAds": 3,
+    "minSecondsBetweenAds": 120,
+    "minSecondsAfterLaunch": 120,
+    "transitions": [
+      "again",
+      "menu"
+    ],
+    "showTimeoutSeconds": 180,
+    "retryBaseSeconds": 20,
+    "retryMaxSeconds": 300
+  }
+}
