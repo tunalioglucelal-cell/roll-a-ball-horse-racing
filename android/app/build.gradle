@@ -7,10 +7,10 @@ def keystoreProps = new Properties()
 if (keystorePropsFile.exists()) { keystorePropsFile.withInputStream { keystoreProps.load(it) } }
 
 android {
-    namespace = "com.example.rollaballhorseracing"
+    namespace = "com.tunalioglu.rollaballhorseracing"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.example.rollaballhorseracing"
+        applicationId "com.tunalioglu.rollaballhorseracing"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // SÜRÜM: Play'e her yeni yüklemede versionCode'u 1 artırın (2, 3, ...). versionName kullanıcıya görünen sürümdür.

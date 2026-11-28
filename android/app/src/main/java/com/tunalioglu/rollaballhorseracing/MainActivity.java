@@ -1,4 +1,4 @@
-package com.example.rollaballhorseracing;
+package com.tunalioglu.rollaballhorseracing;
 
 import com.getcapacitor.BridgeActivity;
 
