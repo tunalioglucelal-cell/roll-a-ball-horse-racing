@@ -11,3 +11,4 @@ android/keystore.properties
 *.keystore
 keys/
 .DS_Store
+store/.fg-2x.png
