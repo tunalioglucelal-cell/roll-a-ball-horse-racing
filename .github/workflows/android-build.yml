@@ -91,6 +91,16 @@ jobs:
           ./gradlew --no-daemon assembleDebug bundleRelease \
             -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME"
 
+      - name: AAB imzasını doğrula
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          if [ -f android/keystore.properties ]; then
+            jarsigner -verify "$AAB" | tail -1
+            jarsigner -verify -verbose -certs "$AAB" | grep -m1 "X.509" || true
+          else
+            echo "İmzasız (Secrets yok)"
+          fi
+
       - name: Çıktıları adlandır
         run: |
           mkdir -p out
