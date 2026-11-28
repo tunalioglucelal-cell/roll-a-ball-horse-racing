@@ -2,7 +2,7 @@
   "_açıklama": "Reklam kimlikleri ve reklam sıklığı. Test modunda Google'ın resmî test kimlikleri kullanılır. Gerçek kimlikleri yalnızca 'production' bölümüne yazın.",
   "app": {
     "_açıklama": "Gizlilik politikası URL'si (https). Play, uygulama içinden erişim ister; üretim derlemesi bu alan boşsa durur.",
-    "privacyPolicyUrl": ""
+    "privacyPolicyUrl": "https://tunalioglucelal-cell.github.io/roll-a-ball-horse-racing/privacy.html"
   },
   "test": {
     "appId": "ca-app-pub-3940256099942544~3347511713",
@@ -16,8 +16,8 @@
   },
   "audience": {
     "_açıklama": "Yayın öncesi SİZİN vermeniz gereken karar. Play Console'daki 'Hedef kitle ve içerik' beyanıyla aynı olmalı.",
-    "decided": false,
-    "includesChildrenUnder13": null,
+    "decided": true,
+    "includesChildrenUnder13": false,
     "maxAdContentRating": "General"
   },
   "policy": {
